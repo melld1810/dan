@@ -4,7 +4,7 @@ Jogo de navegador no estilo RPG de crime e gangues, com missões, duelos animado
 
 O jogo usa `index.html` e imagens de cenário em `assets/`. Pode ser aberto pelo GitHub Pages ou localmente, desde que a pasta `assets` fique junto do HTML. Não precisa instalar nada nem rodar servidor; o progresso fica salvo no próprio navegador.
 
-Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. A arte do personagem usa um estilo de soldado cartunesco, com cabeça um pouco menor e corpo mais alongado. É possível escolher modelo e cor do capacete, cor da farda e acessórios como óculos, granadas, rádio, mochila e mini drone decorativo. Gênero, cabelo e tom de pele também podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
+Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. A arte do personagem usa um estilo de soldado cartunesco, com cabeça um pouco menor e corpo mais alongado. É possível escolher modelo e cor do capacete, cor da farda e acessórios como óculos, medalhas visíveis, granadas, rádio, mochila ou um drone que voa ao lado do personagem. Gênero, cabelo e tom de pele também podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
 
 ## Como abrir
 
@@ -70,7 +70,7 @@ Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acim
 
 No nível 1, os atributos começam com **10 Força, 10 Físico, 3 Sorte e 3 Tenacidade**, além de **3 pontos de habilidade disponíveis**. Você ganha mais **3 por nível**, até o **nível 1000**. Distribua-os pela aba **Interface**. A função ajusta a vida recebida por ponto de Físico; seus bônus de dano também se aplicam à Força durante os duelos. Os emblemas identificam cada atributo e os status dos itens mostram o nome completo do efeito.
 
-**Energia é infinita** nesta versão: missões e duelos não gastam energia.
+**Energia é infinita** nesta versão: missões e duelos não gastam energia. A barra do topo mostra uma lata, a quantidade atual e o tempo para o próximo ponto de regeneração (ou ∞ enquanto a energia for infinita).
 
 ## Rivais
 

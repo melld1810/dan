@@ -51,7 +51,17 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .sstats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:11px}
 .sprice{font-weight:800;color:#a16207}
 .sitem .btn{width:100%}
-.energybar{width:150px}
+.energybar{width:190px;flex:none;min-height:32px;background:#3f3f46;border:1px solid #1c1917;border-radius:4px;display:flex;align-items:center;gap:6px;padding:3px 6px;color:#fde047;font-weight:800;font-size:10px}
+.energybar .energy-can{width:21px;height:25px;flex:none;filter:drop-shadow(0 1px 1px #0009)}
+.energybar .energy-info{flex:1;min-width:0}
+.energybar .energy-label{display:flex;justify-content:space-between;align-items:center;gap:4px;line-height:1.1;margin-bottom:3px}
+.energybar .bars{height:7px;background:#0c0a09;border-radius:4px;overflow:hidden}
+.energybar .bars b{display:block;height:100%;background:linear-gradient(90deg,#58a442,#a3df58);transition:width .3s}
+.energybar .energy-time{white-space:nowrap;color:#d6d3d1;font-size:9px;font-weight:700}
+.drone-art{filter:drop-shadow(0 2px 3px #000a)}
+.drone-hover{animation:drone-hover 2s ease-in-out infinite}
+@keyframes drone-hover{50%{transform:translateY(-5px)}}
+.medal-art{filter:drop-shadow(0 2px 2px #111)}
 /* ===== rank ===== */
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .rtab{background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px;overflow:hidden}
@@ -196,9 +206,6 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .pill small{color:#57534e;font-weight:600}
 .hbar{width:150px}.hbar .lbl{font-size:11px;color:#57534e;display:flex;justify-content:space-between;font-weight:700}
 .hbar .track{height:12px;background:#3f3f46;border-radius:3px;border:1px solid #1c1917}
-.energybar{width:180px;height:14px;background:#3f3f46;border:1px solid #1c1917;border-radius:3px;display:flex;align-items:center;gap:4px;padding:0 4px;color:#fde047;font-weight:800;font-size:11px}
-.energybar .bars{flex:1;height:8px;background:#0c0a09;border-radius:2px;overflow:hidden}
-.energybar .bars b{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fde047)}
 .avatar2{width:54px;height:54px;border:3px solid #a8865a;border-radius:6px;background:#3b0f0f;overflow:hidden;position:relative;flex:none}
 .avatar2 .pxwrap{transform:scale(.24);transform-origin:bottom left;left:50%;bottom:2px}
 .shell{max-width:1200px;margin:14px auto;display:flex;gap:14px;padding:0 14px;align-items:flex-start}
@@ -267,7 +274,7 @@ body.in-game .content{background:rgba(232,220,196,.94)}
 .loadout-preview{margin-top:10px}
 @media(max-width:950px){.interface-layout{grid-template-columns:1fr}}
 @media(max-width:520px){.player-overview{grid-template-columns:94px minmax(0,1fr);gap:8px}.profile-sprite{min-height:140px}.profile-sprite .psp{transform:scale(.8);transform-origin:bottom center;height:140px}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.header2 .hwrap{flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}.header2 .hbar{width:120px}.header2 .energybar{width:110px}}
+@media(max-width:600px){.header2 .hwrap{flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}.header2 .hbar{width:120px}.header2 .energybar{width:150px}}
 .creator-card{width:min(980px,100%);padding:24px}
 .creator-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:18px;align-items:start}
 .creator-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -445,9 +452,6 @@ body.in-game .content{background:rgba(232,220,196,.94)}
 .pill small{color:#57534e;font-weight:600}
 .hbar{width:150px}.hbar .lbl{font-size:11px;color:#57534e;display:flex;justify-content:space-between;font-weight:700}
 .hbar .track{height:12px;background:#3f3f46;border-radius:3px;border:1px solid #1c1917}
-.energybar{width:180px;height:14px;background:#3f3f46;border:1px solid #1c1917;border-radius:3px;display:flex;align-items:center;gap:4px;padding:0 4px;color:#fde047;font-weight:800;font-size:11px}
-.energybar .bars{flex:1;height:8px;background:#0c0a09;border-radius:2px;overflow:hidden}
-.energybar .bars b{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fde047)}
 .avatar2{width:54px;height:54px;border:3px solid #a8865a;border-radius:6px;background:#3b0f0f;overflow:hidden;position:relative;flex:none}
 .avatar2 .pxwrap{transform:scale(.24);transform-origin:bottom left;left:50%;bottom:2px}
 .shell{max-width:1200px;margin:14px auto;display:flex;gap:14px;padding:0 14px;align-items:flex-start}
@@ -623,7 +627,7 @@ const CLOTHING_STYLES=[
   {id:'azul-claro',name:'Uniforme azul-claro',coat:'#658294',coat2:'#83a0af',coatD:'#405768',pants:'#526d7d'}
 ];
 const HEADWEAR_STYLES=[['brodie','Capacete de aba larga'],['steel','Capacete de aço'],['m1','Capacete M1'],['softcap','Quepe de campanha'],['none','Sem capacete']];
-const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Mini drone decorativo']];
+const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Drone']];
 const COUNTRY_NAMES=new Intl.DisplayNames(['pt-BR'],{type:'region'});
 const COUNTRIES=[];
 for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
@@ -1118,6 +1122,11 @@ function startReason(){
 function bar(label,v,max,color){return `<div class="bar"><div class="lbl"><span>${label}</span><span>${fmt(v)} / ${fmt(max)}</span></div><div class="track"><div class="fill" style="width:${Math.min(100,v/max*100)}%;background:${color}"></div></div></div>`}
 function renderHeader(){
   const h=document.getElementById('hdr');if(!h)return;const d=derive(game),mx=game.level>=MAX_LEVEL;
+  const energy=Math.min(d.maxEnergy,game.energy+(game.eAcc||0)/ENERGY_MS);
+  const energyTime=INF_ENERGY?'∞':energy>=d.maxEnergy?'MAX':(()=>{
+    const remaining=Math.max(0,ENERGY_MS-(game.eAcc||0)),minutes=Math.floor(remaining/60000),seconds=Math.floor(remaining%60000/1000);
+    return `+${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+  })();
   h.innerHTML=`<div class="header2"><div class="hwrap">
   <div class="avatar2">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div>
   <div class="pill"><span>🏆</span><b>${game.level}</b></div>
@@ -1125,7 +1134,12 @@ function renderHeader(){
   <div class="hbar"><div class="lbl"><span>XP</span><span>${mx?'MAX':`${fmt(game.xp)} / ${fmt(xpForLevel(game.level))}`}</span></div>
    <div class="track"><div class="fill" style="width:${mx?100:Math.min(100,game.xp/xpForLevel(game.level)*100)}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div></div></div>
   <div class="pill" title="Ouro"><span>🪙</span><b>${fmt(game.cash)}</b><small>ouro</small></div>
-  <div class="energybar" title="${INF_ENERGY?'Energia infinita':'Energia'}"><span>⚡</span><div class="bars"><b style="width:${INF_ENERGY?100:Math.min(100,game.energy/d.maxEnergy*100)}%"></b></div><span>${INF_ENERGY?'∞':game.energy}</span></div>
+  <div class="energybar" title="${INF_ENERGY?'Energia infinita; não é consumida':'Energia; recupera 1 ponto a cada 10 minutos'}" aria-label="Energia ${energy.toFixed(1)} de ${d.maxEnergy}; ${INF_ENERGY?'infinita':`próximo ponto em ${energyTime}`}">
+    <svg class="energy-can" viewBox="0 0 24 30" role="img" aria-label="Lata de energia"><path d="M7 2h10v3l3 3v18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8l3-3z" fill="#d9e8dc" stroke="#27352e" stroke-width="1.5"/><path d="M7 3h10v3H7z" fill="#9ba9a0" stroke="#27352e" stroke-width="1"/><path d="m14 8-5 8h3l-1 6 5-9h-3z" fill="#46a33e" stroke="#27712d" stroke-width=".6"/><path d="M4.5 11h15" stroke="#63b34b" stroke-width="2"/></svg>
+    <div class="energy-info"><div class="energy-label"><span>ENERGIA</span><span>${energy.toFixed(1)} / ${d.maxEnergy}</span></div>
+      <div style="display:flex;align-items:center;gap:5px"><div class="bars" style="flex:1"><b style="width:${Math.min(100,energy/d.maxEnergy*100)}%"></b></div><span class="energy-time">${energyTime}</span></div>
+    </div>
+  </div>
   ${game.points>0?`<span class="tag" title="Pontos de habilidade disponíveis" style="background:#fbbf24;color:#422006;border-color:#a16207;font-weight:800">★ ${game.points} hab.</span>`:''}
   ${somBtn()}
   <button class="btn ghost" title="Recomeçar" onclick="A.reset()">⟲</button>
@@ -1601,15 +1615,15 @@ function playerSpriteArt(side,o,weaponId){
       ?`<path d="M82 78q10-47 43-48 37 2 47 49-18-7-31-23-20 23-59 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`
       :`<path d="M82 79q8-48 43-49 37 1 47 49-21-3-37-22-18 17-53 22z" fill="${o.hairColor}" stroke="#292019" stroke-width="4"/>`;
   const drone=o.accessory==='drone'
-    ?`<g transform="translate(48 126)" stroke="#343a30" stroke-width="3"><path d="m-20-10 15 9m26-9L6-1m-31 13 15-8m26 8L6 4" fill="none" stroke-width="5"/><path d="M-8-5h17l5 8-7 8H-5l-7-8z" fill="#68725d"/><circle cx="-22" cy="-12" r="5" fill="#b5ac8b"/><circle cx="23" cy="-12" r="5" fill="#b5ac8b"/><circle cx="-22" cy="14" r="5" fill="#b5ac8b"/><circle cx="23" cy="14" r="5" fill="#b5ac8b"/><circle cx="1" cy="2" r="2" fill="#e1c66c"/></g>`:'';
-  const backpack=['mochila','drone'].includes(o.accessory)
+    ?`<g class="drone-art" transform="translate(171 111) scale(.72)"><title>Drone decorativo voando ao lado</title><g class="drone-hover" stroke="#29342f" stroke-width="3"><path d="m-20-10 15 9m26-9L6-1m-31 13 15-8m26 8L6 4" fill="none" stroke-width="5"/><path d="M-8-5h17l5 8-7 8H-5l-7-8z" fill="#687d74"/><circle cx="-22" cy="-12" r="5" fill="#d0d6ca"/><circle cx="23" cy="-12" r="5" fill="#d0d6ca"/><circle cx="-22" cy="14" r="5" fill="#d0d6ca"/><circle cx="23" cy="14" r="5" fill="#d0d6ca"/><circle cx="1" cy="2" r="3" fill="#64db7b"/><path d="M-32-18h20m26 0h20M-32 19h20m26 0h20" stroke="#687d74" stroke-width="2"/></g></g>`:'';
+  const backpack=o.accessory==='mochila'
     ?`<path d="M54 128q-12 3-13 18v34q2 13 18 12l12-10-2-44q-3-12-15-10z" fill="#4a513e" stroke="#252820" stroke-width="4"/><path d="M46 150h23m-23 18h23" stroke="#9d916d" stroke-width="3"/><path d="M50 139q9-7 17 0" fill="none" stroke="#c0ae76" stroke-width="3"/>`:'';
   const grenades=o.accessory==='granadas'
     ?`<g stroke="#292a22" stroke-width="2"><path d="M82 161q-4 4-2 17l9 5 9-5q2-13-2-17z" fill="#68734d"/><path d="M85 158h8v5h-8z" fill="#bb9d5d"/><path d="M104 162q-4 4-2 17l9 5 9-5q2-13-2-17z" fill="#68734d"/><path d="M107 159h8v5h-8z" fill="#bb9d5d"/></g>`:'';
   const radio=o.accessory==='radio'
     ?`<g><rect x="151" y="130" width="22" height="37" rx="5" fill="#41483c" stroke="#24271f" stroke-width="3"/><path d="M161 131 166 112" stroke="#373a31" stroke-width="3"/><circle cx="162" cy="142" r="3" fill="#d2bd73"/><path d="M157 151h10m-10 5h10" stroke="#a9a58b" stroke-width="2"/></g>`:'';
   const medals=o.accessory==='medalhas'
-    ?`<path d="m112 129 8 6-4 15-6-7zm22 6 8-6 2 14-7 7z" fill="#a94337" stroke="#dfc36e" stroke-width="2"/>`:'';
+    ?`<g class="medal-art" stroke="#352a1b" stroke-width="2"><path d="m94 139 12 3 6 17-11-3zm43 3 12-3-7 17-11 3z" fill="#c43b36" stroke="#f0d07b" stroke-width="2"/><circle cx="109" cy="163" r="10" fill="#efc94c" stroke="#5d451d" stroke-width="3"/><circle cx="137" cy="163" r="10" fill="#d6d8d6" stroke="#5b5c5a" stroke-width="3"/><circle cx="109" cy="163" r="5" fill="#fff1a3" stroke="#9d7421" stroke-width="1"/><circle cx="137" cy="163" r="5" fill="#f8f8f3" stroke="#737674" stroke-width="1"/><path d="M107 151h4m24 0h4" stroke="#fff4c4" stroke-width="2"/></g>`:'';
   const glasses=o.accessory==='oculos'
     ?`<g fill="#141719d9" stroke="#171817" stroke-width="5"><rect x="85" y="98" width="36" height="27" rx="8"/><rect x="132" y="98" width="36" height="27" rx="8"/><path d="M121 105q5-5 11 0" fill="none" stroke-width="4"/><path d="M85 104 76 100m92 4 9-4" fill="none" stroke-width="4"/></g>`:'';
   const torso=o.gender==='feminino'
@@ -1633,7 +1647,7 @@ function playerSpriteArt(side,o,weaponId){
       <path d="M94 181h26v48l-8 13H91l-4-10 9-12zm27 0h26l7 42 10 10-5 10h-23l-9-13z" fill="${o.pants}" stroke="#302e27" stroke-width="5" stroke-linejoin="round"/>
       <path d="M88 235h29l8 13H79q-4-7 9-13zm57 0h26q13 5 13 13h-42z" fill="#322d27" stroke="#211f1a" stroke-width="5" stroke-linejoin="round"/>
       <path d="M88 226h31l-2 11H88zm54 0h29l5 11h-31z" fill="#b5a98b" stroke="#655d4d" stroke-width="4"/>
-      ${backpack}${drone}
+      ${backpack}
       <path d="M73 131q-17 3-20 25l-5 32q0 13 14 15l18-11 14-39zm90 0q18 2 22 23l7 34q-1 13-15 15l-18-11-13-39z" fill="url(#${id}-cloth)" stroke="#34352a" stroke-width="5" stroke-linejoin="round"/>
       <path d="${torso}" fill="${o.coatD}" stroke="#34352a" stroke-width="5" stroke-linejoin="round"/>
       <path d="M87 130q11-12 39-12 30 0 40 12l8 43-11 20H80l-11-20z" fill="url(#${id}-cloth)" stroke="${o.coat2}" stroke-width="3"/>
@@ -1643,7 +1657,7 @@ function playerSpriteArt(side,o,weaponId){
       <path d="M79 167h23v27H79zm58 0h24v27h-24z" fill="#4f503e" stroke="#292b23" stroke-width="4"/>
       <path d="M82 172h17v4H82zm58 0h18v4h-18z" fill="none" stroke="#b3a477" stroke-width="3"/>
       <path d="M82 191h83v14H82z" fill="#3c372c" stroke="#29251e" stroke-width="4"/><path d="M117 189h18v19h-18z" fill="url(#${id}-leather)" stroke="#211f1a" stroke-width="3"/>
-      ${grenades}${radio}${medals}
+      ${grenades}${radio}${medals}${drone}
       <g transform="translate(22.68 18.9) scale(.82)">
       ${hairBack}
       <path d="M${o.gender==='feminino'?'78 54q48-34 96 0l11 57q-2 41-59 48-57-7-59-48z':'82 55q44-35 88 0l8 53q-2 47-52 49-50-2-52-49z'}" fill="url(#${id}-skin)" stroke="#443027" stroke-width="5" stroke-linejoin="round"/>
