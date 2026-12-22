@@ -30,11 +30,11 @@ Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida.
 
 ### Loja
 
-Mostra **6 itens por vez: 2 armas e 4 equipamentos variados**, sempre de nível que você já alcança. As armas aparecem com ilustrações vetoriais próprias. O botão *Sortear novamente* troca o estoque na hora. Comprar manda o item direto para o inventário.
+Separada em duas vitrines independentes: **6 itens de combate** (armas, granadas e drones) e **6 equipamentos** (capacetes, coletes, máscaras, coturnos e acessórios). Cada vitrine tem seu próprio botão para renovar. Para testes, todos os itens aparecem como comuns e têm chance uniforme de oferta; itens acima do nível do jogador aparecem bloqueados. Ao renovar, os status das ofertas são calculados pelo nível atual. Ao comprar, o item mantém esses status mesmo quando o personagem sobe de nível; ofertas renovadas depois usam o nível novo. Comprar manda o item direto para o inventário.
 
 ### Interface
 
-Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você começa com **3 pontos de habilidade** e recebe mais **3 por nível**, para distribuir nessa aba.
+Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O equipamento de combate inclui um slot visual de munição, ainda sem efeito no combate. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você começa com **3 pontos de habilidade** e recebe mais **3 por nível**, para distribuir nessa aba.
 
 Na criação, escolha uma **Especialidade Militar**: **Soldado** (+10% dano, −70% dano recebido), **Sniper** (+50%, −10%), **Engenheiro** (+35%, −25%) ou **Médico** (+20%, −5%). Esses bônus se aplicam nos duelos e aparecem nos status da Interface. A personalização inclui novos penteados, tons de cabelo e uniformes em rosa antigo, vinho, lilás e azul-claro. O atalho **Perfil** foi removido.
 
@@ -57,7 +57,7 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 
 **As duas lendárias:** Red 9 de Trincheira (1ª Guerra, nível 40) e PPSh-41 Dourada (2ª Guerra, nível 70). As fardas ganharam correame, cartucheiras, perneiras e silhuetas inspiradas nas referências das duas guerras.
 
-Cada peça **cresce junto com o personagem**: quanto mais alto o seu nível acima do nível exigido, melhores ficam os status. As lendárias escalam mais rápido.
+Os status das ofertas são calculados no nível do jogador no momento da renovação da respectiva loja. A oferta mantém esses valores até a próxima renovação; ao comprar, o item fica com os status da oferta e não cresce só porque o personagem subiu de nível.
 
 ## Atributos
 
