@@ -17,7 +17,7 @@ Na entrada, escolha nome, país e aparência do personagem. A data de nascimento
 
 ### Missões
 
-Único jeito de ganhar XP e subir de nível. A campanha tem 3 capítulos por bairro, com 4 missões conectadas em cada um. Complete-as na ordem e vença o confronto final para concluir o capítulo e abrir o próximo (também é preciso alcançar o nível exigido). Cada missão dá ouro, XP e 2 de honra; missões concluídas podem ser repetidas para ganhar recursos. Os chefes dão ouro, honra e XP de campanha. Cada missão pede uma **defesa exigida** — não basta ter nível alto, é preciso o equipamento certo.
+Único jeito de ganhar XP e subir de nível. A campanha tem 3 capítulos por bairro, com 4 missões conectadas em cada um. Complete-as na ordem e vença o confronto final para concluir o capítulo e abrir o próximo (também é preciso alcançar o nível exigido). Cada missão dá ouro, XP e 2 de honra; missões concluídas podem ser repetidas para ganhar recursos. Os chefes dão ouro, honra e XP de campanha. As missões não exigem um valor mínimo de defesa.
 
 ### Duelos
 
@@ -26,7 +26,7 @@ Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e d
 - Vencer quem tem **mais** honra que você rende honra extra.
 - Perder para quem tem **menos** honra custa honra extra.
 
-Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones são mais raros na loja: têm 35% de chance por ataque de disparar uma vez no duelo, causando 45% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três composições de guerra diferentes, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
+Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones têm chance de ativação durante os ataques do jogador e podem ativar uma vez por duelo; o Drone FPV tem 15% de chance e causa 65% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três composições de guerra diferentes, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
 
 ### Loja
 
@@ -36,7 +36,7 @@ Separada em duas vitrines independentes: **6 itens de combate** (armas, granadas
 
 Na aba principal **Interface**, o personagem e o inventário ficam à esquerda; à direita, os itens são separados em **Equipamento** e **Equipamento de combate**. O equipamento de combate inclui um slot visual de munição, ainda sem efeito no combate. O inventário começa com **10 espaços**; cada espaço extra custa **5.000 ouros**, até o limite de 25. Ao equipar, o item sai do inventário e não ocupa espaço. Arraste-o de volta para um espaço livre para guardá-lo novamente. Você começa com **3 pontos de habilidade** e recebe mais **3 por nível**, para distribuir nessa aba.
 
-Na criação, escolha uma **Especialidade Militar**: **Soldado** (+10% dano, −70% dano recebido), **Sniper** (+50%, −10%), **Engenheiro** (+35%, −25%) ou **Médico** (+20%, −5%). Esses bônus se aplicam nos duelos e aparecem nos status da Interface. A personalização inclui novos penteados, tons de cabelo e uniformes em rosa antigo, vinho, lilás e azul-claro. O atalho **Perfil** foi removido.
+Na criação, escolha uma **Especialidade Militar**: **Soldado** (+10% dano, −70% dano recebido), **Sniper** (+50%, −10%), **Engenheiro** (+35%, −25%) ou **Médico** (+20%, −5%). Esses bônus se aplicam nos duelos e aparecem nos status da Interface como “Especialidade militar”. Capacetes e coturnos têm cores e silhuetas próprias para cada modelo. A personalização inclui novos penteados, tons de cabelo e uniformes em rosa antigo, vinho, lilás e azul-claro. O atalho **Perfil** foi removido.
 
 ### Rank
 
@@ -47,13 +47,13 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 | Categoria | Exemplos |
 |---|---|
 | Armas (25 + 2 lendárias) | Mauser M/71, Gewehr 98, Luger P08, Mauser C96, Walther P38/PPK, TT-33, Mosin-Nagant, DP-28, PPS-43, MP40, M1 Garand, StG 44 |
-| Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Comando (lendário) |
+| Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Franco-Atirador, Capacete de Comando (lendário), cada um com sprite e cor próprios |
 | Coletes | Algodão, Couro, Aço, à Prova de Balas, Balístico de Elite (lendário) |
 | Máscaras de gás | MK-1, M2A2, Máscara de Caveira |
 | Granadas | Mills, MK 2, Granada de Cabo; 10% de chance de ativar uma vez no duelo e causar 20% do Ataque |
-| Drones | Reconhecimento, Assalto, Veterano; bônus de status maiores, raros na loja, 35% de chance de ativar uma vez no duelo e causar 45% do Ataque |
-| Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário) |
-| Acessórios | Soco-inglês, Relógio de ouro, Charuto, Anel do Padrinho |
+| Drones | Reconhecimento, Assalto, Veterano e FPV; o FPV usa a imagem fornecida, tem 15% de chance de ativar uma vez no duelo e causar 65% do Ataque |
+| Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário), com sprites e cores próprios |
+| Acessórios | Soco-inglês com arte de manopla, Relógio de ouro, Charuto, Anel do Padrinho |
 
 **As duas lendárias:** Red 9 de Trincheira (1ª Guerra, nível 40) e PPSh-41 Dourada (2ª Guerra, nível 70). As fardas ganharam correame, cartucheiras, perneiras e silhuetas inspiradas nas referências das duas guerras.
 
