@@ -4,7 +4,7 @@ Jogo de navegador no estilo RPG de crime e gangues, com missões, duelos animado
 
 O jogo usa `index.html` e imagens de cenário em `assets/`. Pode ser aberto pelo GitHub Pages ou localmente, desde que a pasta `assets` fique junto do HTML. Não precisa instalar nada nem rodar servidor; o progresso fica salvo no próprio navegador.
 
-Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. A arte do personagem usa um estilo de soldado cartunesco, com cabeça um pouco menor e corpo mais alongado, capacetes variados, cores de farda e acessórios visuais como granadas, rádio, mochila e mini drone decorativo. Gênero, cabelo e tom de pele também podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
+Na entrada, escolha nome, país e aparência do personagem. A data de nascimento é opcional e fica apenas neste navegador. A arte do personagem usa um estilo de soldado cartunesco, com cabeça um pouco menor e corpo mais alongado. É possível escolher modelo e cor do capacete, cor da farda e acessórios como óculos, granadas, rádio, mochila e mini drone decorativo. Gênero, cabelo e tom de pele também podem ser personalizados; editar a aparência depois de começar custa 5.000 ouros.
 
 ## Como abrir
 
@@ -26,7 +26,7 @@ Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e d
 - Vencer quem tem **mais** honra que você rende honra extra.
 - Perder para quem tem **menos** honra custa honra extra.
 
-Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones são mais raros na loja: têm 35% de chance por ataque de disparar uma vez no duelo, causando 45% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três trilhas de guerra originais, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
+Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones são mais raros na loja: têm 35% de chance por ataque de disparar uma vez no duelo, causando 45% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três composições de guerra diferentes, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
 
 ### Loja
 

@@ -605,7 +605,7 @@ const CLASS_ROLES=[
   {id:'medico',name:'Médico',damage:.20,reduction:.05,description:'Apoio versátil com bônus equilibrados.'}
 ];
 const roleById=id=>CLASS_ROLES.find(role=>role.id===id)||CLASS_ROLES[0];
-const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',headwear:'brodie',accessory:'nenhum'};
+const APPEARANCE_DEFAULTS={gender:'masculino',skin:'#d9a878',hair:'curto',hairColor:'#30231c',clothes:'oliva',helmetColor:'oliva',headwear:'brodie',accessory:'nenhum'};
 const SKIN_TONES=[['#f5d7bd','Clara'],['#e9b995','Bege'],['#d9a878','Média'],['#bd815b','Morena'],['#966142','Marrom'],['#69432f','Escura']];
 const HAIR_COLORS=[['#171615','Preto'],['#30231c','Castanho escuro'],['#70472f','Castanho'],['#c6a15b','Loiro'],['#a14432','Ruivo'],['#a5a29b','Grisalho'],['#e7d8bd','Loiro claro'],['#9b3d58','Rosa escuro'],['#c97694','Rosa'],['#4d6289','Azul noite']];
 const CLOTHING_STYLES=[
@@ -623,7 +623,7 @@ const CLOTHING_STYLES=[
   {id:'azul-claro',name:'Uniforme azul-claro',coat:'#658294',coat2:'#83a0af',coatD:'#405768',pants:'#526d7d'}
 ];
 const HEADWEAR_STYLES=[['brodie','Capacete de aba larga'],['steel','Capacete de aço'],['m1','Capacete M1'],['softcap','Quepe de campanha'],['none','Sem capacete']];
-const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['lenco','Lenço'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Mini drone decorativo']];
+const ACCESSORY_STYLES=[['nenhum','Sem acessório'],['oculos','Óculos'],['medalhas','Medalhas'],['granadas','Granadas no cinto'],['radio','Rádio de campo'],['mochila','Mochila de campanha'],['drone','Mini drone decorativo']];
 const COUNTRY_NAMES=new Intl.DisplayNames(['pt-BR'],{type:'region'});
 const COUNTRIES=[];
 for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
@@ -959,6 +959,8 @@ try{const raw=localStorage.getItem(SAVE);if(raw){game=JSON.parse(raw);normalizeI
   game.role=roleById(game.role).id;
   if(!game.appearance)game.appearance=defaultAppearance();
   else game.appearance={...APPEARANCE_DEFAULTS,...game.appearance};
+  if(!ACCESSORY_STYLES.some(([id])=>id===game.appearance.accessory))game.appearance.accessory='nenhum';
+  if(!CLOTHING_STYLES.some(style=>style.id===game.appearance.helmetColor))game.appearance.helmetColor=game.appearance.clothes;
   if(typeof game.birthDate!=='string')game.birthDate='';}}catch(e){game=null}
 let view='equip', flash=null, shopSlot='weapon';
 const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'appearance',ic:'🎨',tx:'Aparência'},{id:'missions',ic:'🎯',tx:'Missões'},
@@ -1002,7 +1004,7 @@ function viewRank(){
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
 } create={name:'',country:'BR',birth:{day:'',month:'',year:''},appearance:defaultAppearance(),role:'soldado',attrs:{forca:10,fisico:10,critico:3,esquiva:3}};
-let appearanceDraft=null;
+let appearanceDraft=null,createError='';
 const save=()=>game&&localStorage.setItem(SAVE,JSON.stringify(game));
 setInterval(()=>{if(game&&!document.getElementById('fight')){regen(game);save();renderHeader()}},1000);
 
@@ -1080,8 +1082,8 @@ const A={
   musicVolume(v){MUSIC_VOLUME=Math.max(0,Math.min(100,Number(v)||0));saveSoundSettings();setAudioLevel();if(MUSIC_VOLUME>0)audio();const out=document.getElementById('musicVolOut');if(out)out.value=`${MUSIC_VOLUME}%`},
   effectVolume(v){EFFECT_VOLUME=Math.max(0,Math.min(100,Number(v)||0));saveSoundSettings();setAudioLevel();if(EFFECT_VOLUME>0)audio();const out=document.getElementById('effectVolOut');if(out)out.value=`${EFFECT_VOLUME}%`},
   reset(){if(confirm('Começar um novo jogo? Seu progresso será apagado.')){localStorage.removeItem(SAVE);game=null;render()}},
-  cName(v){create.name=v;document.getElementById('startBtn').disabled=!canStart()},
-  cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;render()},
+  cName(v){create.name=v;createError='';document.getElementById('startBtn').disabled=!canStart();const hint=document.getElementById('startHint');if(hint)hint.textContent=canStart()?'Pronto para começar.':startReason()},
+  cProfile(k,v){if(k==='birthDate'){create.birth.day=v.day;create.birth.month=v.month;create.birth.year=v.year}else create[k]=v;createError='';render()},
   cRole(v){create.role=v;render()},
   cAppearance(k,v){create.appearance[k]=v;render()},
   draftAppearance(k,v){appearanceDraft[k]=v;render()},
@@ -1091,7 +1093,7 @@ const A={
     game.cash-=APPEARANCE_EDIT_COST;game.appearance={...appearanceDraft};appearanceDraft=null;save();view='equip';setMsg('Aparência atualizada!',true)},
   cancelAppearance(){appearanceDraft=null;view='equip';render()},
   cBump(k,n){if(!ATTRS.some(a=>a.k===k))return;const a=create.attrs;a[k]=Math.max(0,a[k]+n);render()},
-  start(){if(!canStart())return;game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance,role:create.role});save();view='equip';render()}
+  start(){if(!canStart()){createError=startReason();render();return}createError='';game=createGame(create.name,create.attrs,{country:create.country,birthDate:birthDateValue(),appearance:create.appearance,role:create.role});save();view='missions';render()}
 };
 function birthDateValue(){
   const {day,month,year}=create.birth;
@@ -1105,6 +1107,12 @@ function validBirthDate(){
   return Number(year)>=1900&&Number(year)<=new Date().getFullYear()&&d.getFullYear()===Number(year)&&d.getMonth()===Number(month)-1&&d.getDate()===Number(day);
 }
 const canStart=()=>create.name.trim().length>=2&&!!countryByCode(create.country)&&validBirthDate();
+function startReason(){
+  if(create.name.trim().length<2)return 'Digite um nome com pelo menos 2 caracteres.';
+  if(!countryByCode(create.country))return 'Selecione um país válido.';
+  if(!validBirthDate())return 'Informe uma data válida completa ou deixe os campos de nascimento vazios.';
+  return '';
+}
 
 // ================= TELAS =================
 function bar(label,v,max,color){return `<div class="bar"><div class="lbl"><span>${label}</span><span>${fmt(v)} / ${fmt(max)}</span></div><div class="track"><div class="fill" style="width:${Math.min(100,v/max*100)}%;background:${color}"></div></div></div>`}
@@ -1134,6 +1142,7 @@ function appearanceFields(appearance,handler){
     ${select('hair','Cabelo',[['curto','Curto'],['longo','Longo'],['chanel','Chanel'],['coque','Coque'],['rabo','Rabo de cavalo'],['tranca','Trança'],['ondulado','Ondulado'],['careca','Sem cabelo']])}
     ${select('hairColor','Cor do cabelo',HAIR_COLORS.map(([value,label])=>[value,label]))}
     ${select('clothes','Roupa',CLOTHING_STYLES.map(style=>[style.id,style.name]))}
+    ${select('helmetColor','Cor do capacete',CLOTHING_STYLES.map(style=>[style.id,style.name.replace(/^(Farda|Uniforme) /,'')]))}
     ${select('headwear','Capacete',HEADWEAR_STYLES)}
     ${select('accessory','Acessórios',ACCESSORY_STYLES)}
   </div>`;
@@ -1187,6 +1196,7 @@ function viewCreate(){
     ${appearanceFields(create.appearance,'A.cAppearance')}
     <p class="privacy-note" style="margin-top:10px">O país e a data de nascimento não são publicados. Você começa com 3 pontos de habilidade para distribuir na Interface.</p>
     <button id="startBtn" class="btn" style="width:100%;padding:14px;margin-top:12px;font-size:16px" onclick="A.start()" ${canStart()?'':'disabled'}>Começar a jornada</button>
+    <p id="startHint" class="privacy-note ${createError?'red':''}" role="status" aria-live="polite" style="margin-top:8px">${createError||startReason()||'Pronto para começar.'}</p>
   </div>${previewCharacter(create.appearance)}</div>
   </div></div>`;
 }
@@ -1601,9 +1611,7 @@ function playerSpriteArt(side,o,weaponId){
   const medals=o.accessory==='medalhas'
     ?`<path d="m112 129 8 6-4 15-6-7zm22 6 8-6 2 14-7 7z" fill="#a94337" stroke="#dfc36e" stroke-width="2"/>`:'';
   const glasses=o.accessory==='oculos'
-    ?`<path d="M83 96h33m8 0h34m-39 0-3 10m8-10 3 10" fill="none" stroke="#29251f" stroke-width="4"/>`:'';
-  const scarf=o.accessory==='lenco'
-    ?`<path d="m104 129 22 12 22-12 7 11-29 17-29-17z" fill="#8f3028" stroke="#33231d" stroke-width="3"/>`:'';
+    ?`<g fill="#141719d9" stroke="#171817" stroke-width="5"><rect x="85" y="98" width="36" height="27" rx="8"/><rect x="132" y="98" width="36" height="27" rx="8"/><path d="M121 105q5-5 11 0" fill="none" stroke-width="4"/><path d="M85 104 76 100m92 4 9-4" fill="none" stroke-width="4"/></g>`:'';
   const torso=o.gender==='feminino'
     ?'M82 132q9-17 44-18 35 0 42 18l11 43-16 26H77l-13-26z'
     :'M73 131q-17 3-20 25l-5 32q0 13 14 15l18-11 14-39zm90 0q18 2 22 23l7 34q-1 13-15 15l-18-11-13-39z';
@@ -1618,7 +1626,7 @@ function playerSpriteArt(side,o,weaponId){
       <defs>
         <linearGradient id="${id}-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${o.skin}"/><stop offset=".65" stop-color="${o.skin}"/><stop offset="1" stop-color="${o.skinD}"/></linearGradient>
         <linearGradient id="${id}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${o.coat2}"/><stop offset=".55" stop-color="${o.coat}"/><stop offset="1" stop-color="${o.coatD}"/></linearGradient>
-        <linearGradient id="${id}-helmet" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#899078"/><stop offset=".36" stop-color="#566047"/><stop offset=".75" stop-color="${o.helmet}"/><stop offset="1" stop-color="#292d25"/></linearGradient>
+        <linearGradient id="${id}-helmet" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="${o.helmet2}"/><stop offset=".36" stop-color="${o.helmet}"/><stop offset=".75" stop-color="${o.helmet}"/><stop offset="1" stop-color="${o.helmetD||'#292d25'}"/></linearGradient>
         <linearGradient id="${id}-leather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b29a66"/><stop offset=".5" stop-color="#786440"/><stop offset="1" stop-color="#40382a"/></linearGradient>
       </defs>
       <ellipse cx="121" cy="251" rx="54" ry="6" fill="#10120f" opacity=".4"/>
@@ -1639,7 +1647,7 @@ function playerSpriteArt(side,o,weaponId){
       <g transform="translate(22.68 18.9) scale(.82)">
       ${hairBack}
       <path d="M${o.gender==='feminino'?'78 54q48-34 96 0l11 57q-2 41-59 48-57-7-59-48z':'82 55q44-35 88 0l8 53q-2 47-52 49-50-2-52-49z'}" fill="url(#${id}-skin)" stroke="#443027" stroke-width="5" stroke-linejoin="round"/>
-      ${expression}${glasses}${fringe}${scarf}
+      ${expression}${glasses}${fringe}
       ${cap}${helmetStraps}
       <path d="M102 156h38v10q-18 13-38 0z" fill="${o.coatD}" stroke="#303128" stroke-width="3"/>
       <path d="m102 163 24 10 24-10 5 12-29 15-29-15z" fill="url(#${id}-leather)" stroke="#40382a" stroke-width="3"/>
@@ -1676,7 +1684,6 @@ function spriteHTML(side,o,weaponId){
     :o.accessory==='medalhas'
       ?'<path d="m108 111 8 4-4 18-7-8zm28 4 8-4 3 14-7 8z" fill="#b53f35" stroke="#d4af37" stroke-width="2"/>'
       :'';
-  const scarf=o.accessory==='lenco'?'<path d="m108 105 17 10 17-10 6 13-23 13-23-13z" fill="#8f3028" stroke="#241c16" stroke-width="3"/>':'';
   const rank=o.medal
     ?`<path d="m94 127 11 2-5 17-8-7zm50 2 11-2 2 12-9 7z" fill="#b53f35" stroke="#dcc27b" stroke-width="2"/><circle cx="99" cy="144" r="4" fill="#e2c76f"/><circle cx="151" cy="144" r="4" fill="#e2c76f"/>`
     :`<path d="M94 131h12v4H94zm49 0h12v4h-12z" fill="#b9b08d"/>`;
@@ -1705,7 +1712,6 @@ function spriteHTML(side,o,weaponId){
       <path d="M82 106q-14 3-20 20l-5 26 13 7 17-24m72-30q14 4 20 21l5 26-13 7-17-24" fill="${coat}" stroke="#171613" stroke-width="7" stroke-linejoin="round"/>
       <path d="M91 110q-14 12-17 37m83-37q14 12 17 37" fill="none" stroke="${coat2}" stroke-width="5"/>
       <path d="M104 84h42v22l-21 17-21-17z" fill="${o.collar||coatD}" stroke="#171613" stroke-width="4"/>
-      ${scarf}
       <path d="M102 57q23-15 47 0v31q-9 15-24 17-15-2-24-17z" fill="${o.skin}" stroke="#171613" stroke-width="6"/>
       ${face}
       ${accessory}
@@ -1723,12 +1729,14 @@ function makePlayerOutfit(appearance,level,weaponId){
     (level>=7||era.indexOf('1ª')>=0)?OUTFITS.ww1:OUTFITS.gang;
   const look={...base,...appearance};
   const clothes=CLOTHING_STYLES.find(style=>style.id===look.clothes)||CLOTHING_STYLES[0];
+  const helmetColors=CLOTHING_STYLES.find(style=>style.id===look.helmetColor)||clothes;
   const skin=SKIN_TONES.find(([value])=>value===look.skin)?.[0]||SKIN_TONES[2][0];
   const hairColor=HAIR_COLORS.find(([value])=>value===look.hairColor)?.[0]||HAIR_COLORS[0][0];
   const headwear=HEADWEAR_STYLES.some(([value])=>value===look.headwear)?look.headwear:look.headwear==='sem'?'none':'brodie';
+  const accessory=ACCESSORY_STYLES.some(([value])=>value===look.accessory)?look.accessory:'nenhum';
   const darken=color=>'#'+[1,3,5].map(i=>Math.max(0,parseInt(color.slice(i,i+2),16)-35).toString(16).padStart(2,'0')).join('');
-  return {...look,...clothes,skin,skinD:darken(skin),hairColor,hairStyle:look.hair||'curto',
-    glasses:look.accessory==='oculos',mask:false,headwear,hat:headwear==='none'?'none':base.hat,playerStyle:true,
+  return {...look,...clothes,helmetColor:helmetColors.id,helmet:helmetColors.coat,helmet2:helmetColors.coat2,accessory,skin,skinD:darken(skin),hairColor,hairStyle:look.hair||'curto',
+    glasses:accessory==='oculos',mask:false,headwear,hat:headwear==='none'?'none':base.hat,playerStyle:true,
     name:look.gender==='feminino'?'Soldada':'Soldado'};
 }
 // uniforme do jogador: preserva a era dos equipamentos e aplica a aparência escolhida.
@@ -1784,9 +1792,27 @@ function musicTone(ac,freq,time,duration,level,type='triangle'){
   osc.connect(gain);gain.connect(audioOutput(ac,'music'));osc.start(time);osc.stop(time+duration+.02);
 }
 const WAR_MUSIC_TRACKS=[
-  {bpm:88,duration:78000,leadEvery:2,lead:'triangle',melody:[293.66,349.23,392,440,392,349.23,293.66,261.63,293.66,349.23,392,523.25,440,392,349.23,293.66],chords:[[73.42,110,146.83],[65.41,98,130.81],[87.31,130.81,174.61],[73.42,110,146.83]]},
-  {bpm:104,duration:84000,leadEvery:2,lead:'sawtooth',melody:[220,261.63,293.66,329.63,293.66,261.63,220,196,220,293.66,329.63,392,349.23,329.63,293.66,261.63],chords:[[55,82.41,110],[65.41,98,130.81],[73.42,110,146.83],[55,82.41,110]]},
-  {bpm:76,duration:88000,leadEvery:4,lead:'triangle',melody:[196,233.08,261.63,293.66,261.63,233.08,196,174.61,196,261.63,293.66,349.23,329.63,293.66,261.63,233.08],chords:[[49,73.42,98],[58.27,87.31,116.54],[65.41,98,130.81],[49,73.42,98]]}
+  {
+    name:'Marcha da Vitória',bpm:96,duration:82000,lead:'sawtooth',noteLength:.29,
+    melody:[392,null,392,523.25,493.88,null,440,392,349.23,null,392,440,523.25,null,493.88,440],
+    bass:[98,null,98,null,130.81,null,130.81,null,146.83,null,146.83,null,98,null,98,null],
+    chords:[[98,146.83,196],[130.81,164.81,196],[73.42,110,146.83],[98,146.83,196]],
+    drums:['kick',null,null,'snare','kick',null,'snare',null,'kick',null,null,'snare','kick','kick','snare',null]
+  },
+  {
+    name:'Lamento das Trincheiras',bpm:68,duration:88000,lead:'sine',noteLength:.62,
+    melody:[293.66,null,null,349.23,329.63,null,293.66,null,261.63,null,293.66,null,220,null,261.63,293.66],
+    bass:[73.42,null,null,null,65.41,null,null,null,58.27,null,null,null,65.41,null,null,null],
+    chords:[[73.42,87.31,110],[65.41,77.78,98],[58.27,69.3,87.31],[65.41,77.78,98]],
+    drums:[null,null,null,null,'soft',null,null,null,null,null,null,null,'soft',null,null,null]
+  },
+  {
+    name:'Avanço Blindado',bpm:124,duration:86000,lead:'square',noteLength:.16,
+    melody:[440,440,null,523.25,null,659.25,587.33,null,440,null,392,440,null,587.33,523.25,null],
+    bass:[110,110,110,null,82.41,82.41,null,82.41,98,98,98,null,73.42,73.42,null,73.42],
+    chords:[[110,164.81,220],[82.41,123.47,164.81],[98,146.83,196],[73.42,110,146.83]],
+    drums:['kick',null,'kick','snare',null,'kick',null,'snare','kick','kick',null,'snare','kick',null,'kick','snare']
+  }
 ];
 function startMusic(ac){
   if(MUSIC_STARTED||MUSIC_VOLUME===0)return;
@@ -1802,19 +1828,21 @@ function startMusic(ac){
     const track=WAR_MUSIC_TRACKS[trackIndex],beat=60/track.bpm,t=ac.currentTime+.04;
     const remaining=Math.max(.05,track.duration/1000-(t-trackStartedAt));
     const bar=Math.floor(step/16)%track.chords.length,place=step%16;
-    if(place===0)track.chords[bar].forEach(freq=>musicTone(ac,freq,t,Math.min(beat*7.8,remaining),.025,'sine'));
-    if(place%track.leadEvery===0)musicTone(ac,track.melody[Math.floor(place/track.leadEvery)%track.melody.length],t,Math.min(beat*.82,remaining),.045,track.lead);
-    if(place%4===0){
+    if(place===0)track.chords[bar].forEach(freq=>musicTone(ac,freq,t,Math.min(beat*7.5,remaining),track.name==='Lamento das Trincheiras'?.018:.016,'triangle'));
+    const melody=track.melody[place],bass=track.bass[place],drum=track.drums[place];
+    if(melody)musicTone(ac,melody,t,Math.min(track.noteLength,remaining),track.lead==='square'?.025:.042,track.lead);
+    if(bass)musicTone(ac,bass,t,Math.min(track.name==='Lamento das Trincheiras'?beat*1.7:beat*.72,remaining),.035,'triangle');
+    if(drum==='kick'){
       const drum=ac.createOscillator(),gain=ac.createGain();
       drum.type='sine';drum.frequency.setValueAtTime(105,t);drum.frequency.exponentialRampToValueAtTime(48,t+.16);
       const drumLength=Math.min(.2,remaining);
       gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11,t+Math.min(.012,drumLength/2));gain.gain.exponentialRampToValueAtTime(.001,t+drumLength);
       drum.connect(gain);gain.connect(audioOutput(ac,'music'));drum.start(t);drum.stop(t+drumLength);
-    }else if(place%4===2){
+    }else if(drum==='snare'||drum==='soft'){
       const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
-      const noiseLength=Math.min(.12,remaining);
-      src.buffer=noiseBuf(ac,noiseLength);filter.type='lowpass';filter.frequency.value=1200;
-      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+Math.min(.008,noiseLength/2));gain.gain.exponentialRampToValueAtTime(.001,t+noiseLength);
+      const noiseLength=Math.min(drum==='soft'?.24:.12,remaining);
+      src.buffer=noiseBuf(ac,noiseLength);filter.type='lowpass';filter.frequency.value=drum==='soft'?460:1500;
+      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(drum==='soft'?.012:.035,t+Math.min(.008,noiseLength/2));gain.gain.exponentialRampToValueAtTime(.001,t+noiseLength);
       src.connect(filter);filter.connect(gain);gain.connect(audioOutput(ac,'music'));src.start(t);src.stop(t+noiseLength);
     }
     step=(step+1)%64;MUSIC_TIMER=setTimeout(tick,beat*500);
