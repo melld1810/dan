@@ -26,7 +26,7 @@ Valem **ouro e honra**, nunca XP. Ganhar dá ouro e honra; perder tira honra e d
 - Vencer quem tem **mais** honra que você rende honra extra.
 - Perder para quem tem **menos** honra custa honra extra.
 
-Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de explodir uma vez no duelo, causando 20% do Ataque total. Drones têm chance de ativação durante os ataques do jogador e podem ativar uma vez por duelo; o Drone FPV tem 15% de chance e causa 65% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três composições de guerra diferentes, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
+Todo duelo **começa com a vida cheia**; não há regeneração passiva de vida. Os duelos são contra os adversários listados no Rank; use **Duelar** na tabela de nível ou escolha um desses adversários na aba Duelos. O painel mostra a especialidade militar, ataque, defesa, crítico, esquiva e arma, sem os percentuais de dano causado/recebido. Granadas equipadas têm 10% de chance por ataque do jogador de ativar uma vez no duelo, causando 20% do Ataque total; drones também ativam no máximo uma vez. Uma granada ou drone ativado consome o turno do jogador e o próximo ataque é do adversário. O item leva 3 segundos entre o lançamento e a explosão; durante o voo há som de ativação, e drones têm som contínuo de voo e explosão. O Drone FPV tem 15% de chance e causa 65% do Ataque total. Música e efeitos/cliques têm controles de volume separados (0–100) no topo. Três composições de guerra diferentes, sintetizadas no navegador, alternam aleatoriamente; cada faixa dura no máximo 88 segundos. A música começa após a primeira interação.
 
 ### Loja
 
@@ -40,7 +40,7 @@ Na criação, escolha uma **Especialidade Militar**: **Soldado** (+10% dano, −
 
 ### Rank
 
-Três listas lado a lado — **level, ouro e honra** — com oito rivais da cidade e você. Sua linha fica destacada, e os três primeiros lugares ganham medalha.
+Três listas lado a lado — **level, ouro e honra** — com oito rivais da cidade e você. Os adversários da tabela de nível têm o botão **Duelar**; somente esses rivais podem ser desafiados. Sua linha fica destacada, e os três primeiros lugares ganham medalha.
 
 ## Equipamentos
 
@@ -49,8 +49,8 @@ Três listas lado a lado — **level, ouro e honra** — com oito rivais da cida
 | Armas (25 + 2 lendárias) | Mauser M/71, Gewehr 98, Luger P08, Mauser C96, Walther P38/PPK, TT-33, Mosin-Nagant, DP-28, PPS-43, MP40, M1 Garand, StG 44 |
 | Capacetes | Brodie (1ª Guerra), Capacete de Aço M1, Capacete de Franco-Atirador, Capacete de Comando (lendário), cada um com sprite e cor próprios |
 | Coletes | Algodão, Couro, Aço, à Prova de Balas, Balístico de Elite (lendário) |
-| Máscaras de gás | MK-1, M2A2, Máscara de Caveira |
-| Granadas | Mills, MK 2, Granada de Cabo; 10% de chance de ativar uma vez no duelo e causar 20% do Ataque |
+| Máscaras de gás | MK-1, M2A2, Máscara de Caveira, com sprites e cores distintos |
+| Granadas | Mills, MK 2, Granada de Cabo, com sprites e cores distintos; 10% de chance de ativar uma vez no duelo e causar 20% do Ataque após 3 segundos |
 | Drones | Reconhecimento, Assalto, Veterano e FPV; o FPV usa a imagem fornecida, tem 15% de chance de ativar uma vez no duelo e causar 65% do Ataque |
 | Coturnos | Amarração, Trincheira, Paraquedista, Assaltos (lendário), com sprites e cores próprios |
 | Acessórios | Soco-inglês com arte de manopla, Relógio de ouro, Charuto, Anel do Padrinho |

@@ -83,6 +83,7 @@ h2{color:#fcd34d;font-size:17px;margin:18px 0 8px}
 .rpos.top1{background:#fbbf24;color:#422006}.rpos.top2{background:#d6d3d1;color:#292524}.rpos.top3{background:#d97706;color:#fff}
 .rname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rval{color:#166534}
+.rank-duel{font-size:10px;padding:4px 6px;min-width:0}
 @media (max-width:900px){.rgrid{grid-template-columns:1fr}}
 /* ===== loja rotativa ===== */
 .shophead{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f7f1e0;border:2px solid #c9b28a;border-radius:8px;padding:10px 14px;margin-bottom:12px;flex-wrap:wrap}
@@ -918,8 +919,7 @@ function fight(s,r,isMission=false){
   s.hp=d.maxHp;                       // todo duelo começa com a vida cheia
   const startHp=s.hp;let php=s.hp,rhp=r.hp;const log=[];
   const usedSupport={nade:false,drone:false};
-  const activateSupport=()=>{
-    const support=[];
+    const activateSupport=()=>{
     for(const slot of ['nade','drone']){
       const it=itemById(s.equipped[slot]);
       if(isMission||!it?.activationChance||usedSupport[slot]||rhp<=0)continue;
@@ -927,24 +927,28 @@ function fight(s,r,isMission=false){
       usedSupport[slot]=true;
       const dmg=Math.max(1,Math.round(d.attack*it.activationDamage));
       rhp=Math.max(0,rhp-dmg);
-      support.push({slot,id:it.id,name:it.name,dmg,rhp,activationDamage:it.activationDamage});
+        return {slot,id:it.id,name:it.name,dmg,rhp,activationDamage:it.activationDamage};
     }
-    return support;
+      return null;
   };
   const hitDmg=(atk,def)=>Math.max(1,Math.round(atk*(.85+Math.random()*.3)-def*.5));
   for(let t=0;t<40&&php>0&&rhp>0;t++){
     const pl=t%2===0;
+    const support=pl?activateSupport():null;
+    if(support){
+      log.push({actor:'player',support:[support],dmg:0,php,rhp,hitHp:rhp,hitPlayerHp:php});
+      continue;
+    }
     const atk=pl?d.attack:r.attack, def=pl?r.defense:d.defense;
     const dodge=pl?3:d.dodge, crit=pl?d.crit:5;
     if(Math.random()*100<dodge){
-      const support=pl?activateSupport():[];
-      log.push({actor:pl?'player':'rival',dodge:true,dmg:0,php,rhp,support});continue;
+      log.push({actor:pl?'player':'rival',dodge:true,dmg:0,php,rhp});continue;
     }
     let dmg=hitDmg(atk,def);const c=Math.random()*100<crit;if(c)dmg=Math.round(dmg*1.7);
     dmg=Math.max(1,Math.round(dmg*(pl?1+d.roleDamage:1-d.damageReduction)));
     if(pl)rhp=Math.max(0,rhp-dmg);else php=Math.max(0,php-dmg);
-    const hitHp=rhp,hitPlayerHp=php,support=pl?activateSupport():[];
-    log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp,hitHp,hitPlayerHp,support});
+    const hitHp=rhp,hitPlayerHp=php;
+    log.push({actor:pl?'player':'rival',dmg,crit:c,php,rhp,hitHp,hitPlayerHp});
   }
   const win=rhp<=0||(php>0&&rhp/r.hp<php/d.maxHp);
   if(!INF_ENERGY)s.energy-=FIGHT_ENERGY;
@@ -986,15 +990,21 @@ const SIDEMENU=[{id:'equip',ic:'🎖',tx:'Interface'},{id:'appearance',ic:'🎨'
   {id:'rank',ic:'🏆',tx:'Rank'}];
 // ---- ranks: outros jogadores fictícios + você, ordenados por nível, ouro e honra ----
 const NPC_RANK=[
- {name:'Slava',level:63,gold:412000,honor:5300},
- {name:'Ferro Velho',level:47,gold:265000,honor:3900},
- {name:'Dona Rosa',level:38,gold:180000,honor:2600},
- {name:'Caveirinha',level:29,gold:120000,honor:1750},
- {name:'Zé do Corte',level:21,gold:74000,honor:900},
- {name:'Bruxa',level:14,gold:38000,honor:520},
- {name:'Tico',level:9,gold:15000,honor:260},
- {name:'Novato X',level:4,gold:4200,honor:80}
+ {id:'rank_slava',name:'Slava',level:63,gold:412000,honor:5300},
+ {id:'rank_ferro_velho',name:'Ferro Velho',level:47,gold:265000,honor:3900},
+ {id:'rank_dona_rosa',name:'Dona Rosa',level:38,gold:180000,honor:2600},
+ {id:'rank_caveirinha',name:'Caveirinha',level:29,gold:120000,honor:1750},
+ {id:'rank_ze_do_corte',name:'Zé do Corte',level:21,gold:74000,honor:900},
+ {id:'rank_bruxa',name:'Bruxa',level:14,gold:38000,honor:520},
+ {id:'rank_tico',name:'Tico',level:9,gold:15000,honor:260},
+ {id:'rank_novato_x',name:'Novato X',level:4,gold:4200,honor:80}
 ];
+const DUEL_OPPONENTS=NPC_RANK.map((opponent,index)=>({
+  id:opponent.id,name:opponent.name,title:'Rival do ranking',level:opponent.level,
+  attack:Math.round(8+6.6*opponent.level),defense:Math.round(2+2.7*opponent.level),
+  hp:Math.round(55+33*opponent.level),cash:Math.round(50*Math.pow(opponent.level,1.3)),
+  honor:opponent.honor,index
+}));
 function rankBoard(){
   const me={name:game.name,level:game.level,gold:game.cash,honor:game.honor||0,eu:true};
   const todos=[...NPC_RANK,me];
@@ -1005,19 +1015,20 @@ function rankBoard(){
 function minhaPosicao(k){
   const b=rankBoard()[k];const p=b.find(x=>x.eu);return p?p.pos:'—';
 }
-function rankTable(lista,campo,label,icone){
+function rankTable(lista,campo,label,icone,duelable=false){
   return `<div class="rtab"><div class="rhead">${icone} ${label} <span class="dim" style="font-size:11px">você está em ${lista.find(x=>x.eu).pos}º</span></div>
   ${lista.map(p=>`<div class="rrow ${p.eu?'eu':''}">
     <span class="rpos ${p.pos<=3?'top'+p.pos:''}">${p.pos}º</span>
     <span class="rname">${esc(p.name)}${p.eu?' (você)':''}</span>
-    <b class="rval">${fmt(p[campo])}</b></div>`).join('')}</div>`;
+    <b class="rval">${fmt(p[campo])}</b>
+    ${duelable&&!p.eu?`<button class="btn red rank-duel" onclick="A.attack('${p.id}')">Duelar</button>`:''}</div>`).join('')}</div>`;
 }
 function viewRank(){
   const b=rankBoard();
   return `<h2 style="margin-top:0">🏆 Rank da cidade</h2>
   <p class="dim" style="font-size:13px;margin-bottom:12px">Os melhores da rua em nível, ouro e honra. Suba nos duelos e nas missões para escalar a lista.</p>
   <div class="rgrid">
-    ${rankTable(b.nivel,'level','Level','⭐')}
+    ${rankTable(b.nivel,'level','Level','⭐',true)}
     ${rankTable(b.ouro,'gold','Ouro','🪙')}
     ${rankTable(b.honra,'honor','Honra','🎖')}
   </div>`;
@@ -1050,10 +1061,11 @@ const A={
       res.xp=district.bossXp;res.ups=gainXp(game,res.xp);
     }
     save();showFight(boss,res)},
-  attack(id){const r=RIVALS.find(x=>x.id===id);
-
+  attack(id){
+    const opponent=DUEL_OPPONENTS.find(x=>x.id===id);
+    if(!opponent)return setMsg('Adversário de duelo não encontrado. Escolha um jogador listado no rank.',false);
     if(!INF_ENERGY&&game.energy<FIGHT_ENERGY)return setMsg(`Lutar custa ${FIGHT_ENERGY} de energia.`,false);
-    const res=fight(game,r);save();showFight(r,res)},
+    const res=fight(game,opponent);save();showFight(opponent,res)},
   buy(id){const it=itemById(id);
     if(game.cash<it.price||game.level<it.reqLevel)return setMsg('Ouro insuficiente ou nível baixo.',false);
     if(game.equipped[it.slot]===id||game.inventory.includes(id))return setMsg('Você já possui esse equipamento.',false);
@@ -1266,9 +1278,9 @@ function viewMissions(){
 }
 function viewRivals(){
   return `<p class="muted" style="margin-bottom:12px">Energia infinita liberada. Duelos não dão XP: valem ouro e honra.
-   Vencer quem tem <b>mais</b> honra que você rende honra extra; perder para quem tem <b>menos</b> custa honra extra.</p>
+   Escolha os adversários disponíveis no <b>Rank</b>. Vencer quem tem <b>mais</b> honra que você rende honra extra; perder para quem tem <b>menos</b> custa honra extra.</p>
   <div class="hbox">🎖 Sua honra: <b>${fmt(game.honor||0)}</b></div>`+
-  RIVALS.map(r=>{const w=game.defeated[r.id]||0,off=!INF_ENERGY&&game.energy<FIGHT_ENERGY;
+  DUEL_OPPONENTS.map(r=>{const w=game.defeated[r.id]||0,off=!INF_ENERGY&&game.energy<FIGHT_ENERGY;
     return `<div class="row"><div><b>${r.name}</b> ${w?`<span class="green" style="font-size:12px">• ${w}x</span>`:''}
     <div class="sub"><i class="dim">${r.title}</i><span>Nv ${r.level}</span><span class="red">⚔ ${r.attack}</span>
     <span class="blue">🛡 ${r.defense}</span><span class="green">❤ ${r.hp}</span><span class="gold">🎖 ${r.honor} honra</span></div></div>
@@ -1566,7 +1578,13 @@ const GEAR_VARIANTS={
   bota_amarra:{color:'#553b2c',color2:'#b28a5d',shape:'boots-laced'},
   coturno_ww1:{color:'#656342',color2:'#b1a276',shape:'boots-trench'},
   coturno_ww2:{color:'#343d49',color2:'#9aa8ad',shape:'boots-paratrooper'},
-  coturno_elite:{color:'#422f32',color2:'#d4af37',shape:'boots-assault'}
+  coturno_elite:{color:'#422f32',color2:'#d4af37',shape:'boots-assault'},
+  mascara_mk1:{color:'#6b6c58',color2:'#b3ad8b',shape:'mask-mk1'},
+  mascara_m2:{color:'#3c4652',color2:'#aeb8bf',shape:'mask-m2'},
+  mascara_caveira:{color:'#d2c8a9',color2:'#463d32',shape:'mask-skull'},
+  gr_mills:{color:'#627044',color2:'#b0a36d',shape:'grenade-mills'},
+  gr_mk2:{color:'#455d3b',color2:'#a3ac85',shape:'grenade-mk2'},
+  gr_stick:{color:'#696039',color2:'#c5a966',shape:'grenade-stick'}
 };
 function gearHTML(item){
   const variant=GEAR_VARIANTS[item.id],g={...(GEARART[item.slot]||GEARART.acc),...(variant||{})};
@@ -1579,7 +1597,13 @@ function gearHTML(item){
     'helmet-elite':`<path d="M10 34q2-23 22-25 20 2 22 25l5 4-5 5H10l-5-5z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M14 34q18-8 36 0" fill="none" stroke="#d4af37" stroke-width="3"/><path d="M24 13h16l-3 10h-10z" fill="#c6a15b" stroke="#3b3426" stroke-width="2"/><path d="M30 10V4" stroke="#d4af37" stroke-width="3"/>`,
     vest:`<path d="M19 8 27 5h10l8 3 8 13-7 7-3-7v34H21V26l-3 2-7-7z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M27 8 32 17l5-9M22 30h20M25 35v14m14-14v14" fill="none" stroke="#d6c6a0" stroke-width="2"/><path d="M18 22h7v11h-7zm21 0h7v11h-7z" fill="${c2}"/>`,
     mask:`<path d="M13 17q19-15 38 0v19q-4 17-19 20Q17 51 13 36z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M17 25h11v8H17zm19 0h11v8H36z" fill="#161b1c" stroke="#c9c4ae" stroke-width="2"/><path d="M25 39h14v8H25z" fill="${c2}" stroke="#161b1c" stroke-width="2"/><path d="M8 24h6m38 0h6" stroke="#c9c4ae" stroke-width="3"/>`,
+    'mask-mk1':`<path d="M13 18q19-16 38 0v20q-6 15-19 19-13-4-19-19z" fill="${c}" stroke="#292c29" stroke-width="4"/><circle cx="23" cy="27" r="7" fill="#171c1d" stroke="${c2}" stroke-width="3"/><circle cx="41" cy="27" r="7" fill="#171c1d" stroke="${c2}" stroke-width="3"/><path d="M23 39h18v9H23z" fill="#39433d" stroke="#222823" stroke-width="3"/><path d="M18 42h5m18 0h5" stroke="#d0c6a8" stroke-width="2"/>`,
+    'mask-m2':`<path d="M11 17q21-13 42 0v23q-7 14-21 17Q18 53 11 40z" fill="${c}" stroke="#202832" stroke-width="4"/><path d="M16 23h13v11H16zm19 0h13v11H35z" fill="#151a20" stroke="${c2}" stroke-width="3"/><path d="M24 38h16v13H24z" fill="#252c32" stroke="#89969d" stroke-width="3"/><path d="M27 42h10m-10 4h10M8 27h7m34 0h7" stroke="#c7d0d2" stroke-width="2"/>`,
+    'mask-skull':`<path d="M12 18q20-16 40 0v22q-5 14-20 18Q17 54 12 40z" fill="${c}" stroke="#342e28" stroke-width="4"/><path d="M16 25q7-7 14 0l-2 9H18zm18 0q7-7 14 0l-2 9H36z" fill="#242321" stroke="${c2}" stroke-width="2"/><path d="m32 34-5 8h10z" fill="#564b3b"/><path d="M20 43q12-6 24 0v8H20z" fill="#282521" stroke="${c2}" stroke-width="2"/><path d="M24 43v8m5-9v9m6-9v9m5-8v8" stroke="#e2dac6" stroke-width="2"/>`,
     nade:`<path d="M23 15h18l5 8v22q-9 13-28 0V23z" fill="${c}" stroke="${c2}" stroke-width="4"/><path d="M25 10h14v8H25zM29 5h7v6h-7z" fill="#37352d" stroke="#b6ad91" stroke-width="2"/><path d="M25 24v20m7-21v24m7-24v20" stroke="#1b2018" stroke-width="2"/><path d="m43 12 9 7" stroke="#d8c99e" stroke-width="3"/>`,
+    'grenade-mills':`<path d="M20 17h24l5 8v18q-1 13-17 16Q16 56 15 43V25z" fill="${c}" stroke="#273021" stroke-width="4"/><path d="M21 22v25m7-27v31m8-31v31m7-29v25" stroke="#28301e" stroke-width="3"/><path d="M25 12h14v7H25zM29 7h6v6h-6z" fill="${c2}" stroke="#302a1d" stroke-width="2"/><path d="m39 12 12 8" stroke="#d7c89a" stroke-width="3"/>`,
+    'grenade-mk2':`<path d="M18 17q14-7 28 0l5 11v17q-2 12-19 14Q15 57 13 45V28z" fill="${c}" stroke="#263125" stroke-width="4"/><path d="M17 26h31M15 34h35M15 42h34M19 50h26" stroke="${c2}" stroke-width="3"/><path d="M25 11h14v8H25zM29 6h6v6h-6z" fill="#35352e" stroke="#c2b98e" stroke-width="2"/><path d="m39 13 12 8" stroke="#d9c99a" stroke-width="3"/>`,
+    'grenade-stick':`<path d="M22 18h20v34q-1 7-10 8-9-1-10-8z" fill="${c}" stroke="#302b20" stroke-width="4"/><path d="M19 18h26v7H19zM25 28h14m-14 7h14m-14 7h14m-14 7h14" stroke="${c2}" stroke-width="3"/><path d="M25 12h14v7H25zM29 6h6v7h-6z" fill="#39352c" stroke="#bfb28a" stroke-width="2"/><path d="m39 13 12 8" stroke="#dfcf9e" stroke-width="3"/>`,
     drone:`<path d="M19 29 9 18m37 11 10-11M18 39 8 50m38-11 10 11" fill="none" stroke="${c2}" stroke-width="4"/><circle cx="8" cy="17" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="56" cy="17" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="8" cy="51" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><circle cx="56" cy="51" r="6" fill="${c}" stroke="${c2}" stroke-width="3"/><path d="m24 24 16 0 8 11-8 12H24l-8-12z" fill="${c}" stroke="${c2}" stroke-width="4"/><circle cx="32" cy="36" r="5" fill="#fbbf24" stroke="#fff1b8" stroke-width="2"/>`,
     boots:`<path d="M12 9h15v25l8 8v8H9v-9l5-8zM37 9h15v25l5 8v8H34v-9l5-8z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M13 39h14m10 0h14M14 18h12m12 0h12" stroke="#c7b99b" stroke-width="2"/><path d="M10 50h26m-3 0h24" stroke="#111" stroke-width="4"/>`,
     'boots-laced':`<path d="M11 7h15v26l8 8v10H8v-9l5-9zM38 7h15v26l7 8v10H35v-9l5-9z" fill="${c}" stroke="${c2}" stroke-width="4" stroke-linejoin="round"/><path d="M14 13h9m-9 6h9m-9 6h9m17-12h9m-9 6h9m-9 6h9" stroke="#ded0ac" stroke-width="2"/><path d="M10 46h24m3 0h21" stroke="#211b17" stroke-width="5"/>`,
@@ -2026,7 +2050,21 @@ function explosionSound(){
   crackGain.gain.exponentialRampToValueAtTime(.001,t+.19);
   crack.connect(highpass);highpass.connect(crackGain);crackGain.connect(out);crack.start(t);crack.stop(t+.21);
 }
-function droneSound(){effectTone(980,.2,.11)}
+function droneFlightSound(){
+  if(!effectsEnabled())return;
+  const ac=audio();if(!ac)return;
+  const t=ac.currentTime,out=audioOutput(ac);
+  const osc=ac.createOscillator(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  osc.type='sawtooth';osc.frequency.setValueAtTime(115,t);
+  osc.frequency.linearRampToValueAtTime(165,t+1.4);
+  osc.frequency.linearRampToValueAtTime(135,t+SUPPORT_FUSE_MS/1000);
+  filter.type='lowpass';filter.frequency.value=620;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.08);
+  gain.gain.setValueAtTime(.045,t+2.6);gain.gain.exponentialRampToValueAtTime(.0001,t+SUPPORT_FUSE_MS/1000);
+  osc.connect(filter);filter.connect(gain);gain.connect(out);
+  osc.start(t);osc.stop(t+SUPPORT_FUSE_MS/1000+.02);
+}
+function droneExplosionSound(){explosionSound();effectTone(390,.24,.055)}
 function somBtn(){return `<div class="sound-controls">
   <label title="Volume da música" for="musicVol"><span class="sound-icon" aria-hidden="true">🎵</span><input id="musicVol" type="range" min="0" max="100" value="${MUSIC_VOLUME}" aria-label="Volume da música" oninput="A.musicVolume(this.value)"><output id="musicVolOut">${MUSIC_VOLUME}%</output></label>
   <label title="Volume dos efeitos e cliques" for="effectVol"><span class="sound-icon" aria-hidden="true">🔊</span><input id="effectVol" type="range" min="0" max="100" value="${EFFECT_VOLUME}" aria-label="Volume dos sons do jogo" oninput="A.effectVolume(this.value)"><output id="effectVolOut">${EFFECT_VOLUME}%</output></label>
@@ -2037,6 +2075,7 @@ const BATTLE_BACKGROUNDS=['battle-front.png','battle-tanks.png','battle-smoke.pn
 const randomBattleBackground=()=>BATTLE_BACKGROUNDS[Math.floor(Math.random()*BATTLE_BACKGROUNDS.length)];
 document.documentElement.style.setProperty('--game-background',`url("assets/${randomBattleBackground()}")`);
 const ATTACK_DELAY=2000; // 2 segundos entre cada ataque
+const SUPPORT_FUSE_MS=3000;
 const RIVAL_WEAPON_IDS=['webley','m97','luger','mosin','mp40','ppsh41','thompson','stg44'];
 function fpanel(side,name,lvl,hp,max,st,look,weaponId){
   return `<div class="fpanel ${side}">
@@ -2049,7 +2088,8 @@ function fpanel(side,name,lvl,hp,max,st,look,weaponId){
 function showFight(r,res){
   const d=res.playerStats||derive(game),maxP=d.maxHp,pWeaponId=game.equipped.weapon||'webley';
   const playerLevel=res.playerLevel||game.level,playerLook=res.playerOutfit||playerOutfit();
-  const rivalIndex=RIVALS.indexOf(r),rWeaponId=RIVAL_WEAPON_IDS[rivalIndex]||'mosin';
+  const storyIndex=RIVALS.indexOf(r),rankOpponent=DUEL_OPPONENTS.find(opponent=>opponent.id===r.id);
+  const rivalIndex=storyIndex>=0?storyIndex:(rankOpponent?.index??0),rWeaponId=RIVAL_WEAPON_IDS[rivalIndex]||'mosin';
   const wp=(itemById(pWeaponId)||{name:'Punhos'}).name,rw=itemById(rWeaponId);
   const el=document.createElement('div');el.id='fight';
   el.innerHTML=`<div class="alley" id="alley">
@@ -2063,7 +2103,7 @@ function showFight(r,res){
   el.querySelector('#alley').style.setProperty('--fight-background',`url("assets/${randomBattleBackground()}")`);
   document.body.appendChild(el);
   const alley=el.querySelector('#alley'),logEl=el.querySelector('#log'),turnEl=el.querySelector('#turn');
-  let i=0,skip=false,finished=false,timer;
+  let i=0,skip=false,finished=false,pendingSupportEffects=0,timer;
   const setHp=(w,v,max)=>{el.querySelector('#hp-'+w).style.width=Math.max(0,v/max*100)+'%';el.querySelector('#tx-'+w).textContent=`${fmt(v)} / ${fmt(max)}`};
   const line=(t,c)=>{logEl.innerHTML=`<div class="${c||''}">${t}</div>`+logEl.innerHTML};
   const rel=n=>{const a=alley.getBoundingClientRect(),b=n.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
@@ -2072,19 +2112,23 @@ function showFight(r,res){
   const supportEffects=(support,index=0)=>{
     if(finished||index>=support.length)return;
     const item=support[index],origin=rel(el.querySelector('#mz-p')),target=rel(el.querySelector('#port-r'));
-    if(item.slot==='nade')grenadeArmSound();
+    pendingSupportEffects++;
+    if(item.slot==='nade')grenadeArmSound();else droneFlightSound();
     const effect=document.createElement('div');effect.className='support-effect';
     if(item.id==='drone_fpv'){
       effect.classList.add('fpv-drone');
       const image=document.createElement('img');image.src='assets/drone-fpv.png';image.alt='';effect.appendChild(image);
     }else effect.textContent=item.slot==='nade'?'💣':'🛸';
     effect.style.left=origin.x+'px';effect.style.top=origin.y+'px';alley.appendChild(effect);
+    line(`${item.slot==='nade'?'💣':'🛸'} ${esc(item.name)} lançado — detona em 3 segundos.`,'gold');
     effect.animate([{left:origin.x+'px',top:origin.y+'px',transform:'scale(.7)'},{left:target.x+'px',top:target.y+'px',transform:'scale(1.2)'}],
-      {duration:skip?80:360,easing:'ease-in'}).onfinish=()=>{
-        effect.remove();if(finished)return;item.slot==='nade'?explosionSound():droneSound();
+      {duration:skip?80:SUPPORT_FUSE_MS,easing:'ease-in'}).onfinish=()=>{
+        effect.remove();pendingSupportEffects=Math.max(0,pendingSupportEffects-1);
+        if(finished)return;
+        item.slot==='nade'?explosionSound():droneExplosionSound();
         impactFX('r',true);pop('r',`-${fmt(item.dmg)} · ${item.name}`,item.slot==='nade'?'cr':'');
         setHp('r',item.rhp,r.hp);
-        line(`${item.slot==='nade'?'💥':'🛸'} ${esc(item.name)} ativado! <b>-${fmt(item.dmg)} de dano</b> (bônus de ${Math.round(item.activationDamage*100)}% do Ataque).`,'gold');
+        line(`${item.slot==='nade'?'💥':'🛸'} ${esc(item.name)} explodiu! <b>-${fmt(item.dmg)} de dano</b> (bônus de ${Math.round(item.activationDamage*100)}% do Ataque).`,'gold');
         setTimeout(()=>supportEffects(support,index+1),skip?0:160);
       };
   };
@@ -2132,8 +2176,16 @@ function showFight(r,res){
   }
   function step(){
     if(finished)return;
-    if(i>=res.log.length){timer=setTimeout(finish,skip?50:900);return}
-    shoot(res.log[i++]);timer=setTimeout(step,skip?150:ATTACK_DELAY);
+    if(i>=res.log.length){
+      if(pendingSupportEffects&&!skip){timer=setTimeout(step,100);return}
+      timer=setTimeout(finish,skip?50:900);return;
+    }
+    const action=res.log[i++];
+    if(action.actor==='player'&&action.support?.length){
+      turnEl.textContent=`${action.support[0].name} em voo · próximo ataque: ${r.name}`;
+      supportEffects(action.support);
+    }else shoot(action);
+    timer=setTimeout(step,skip?150:ATTACK_DELAY);
   }
   function finish(){
     if(finished)return;
