@@ -2042,21 +2042,21 @@ function showFight(r,res){
   el.querySelector('#alley').style.setProperty('--fight-background',`url("assets/${randomBattleBackground()}")`);
   document.body.appendChild(el);
   const alley=el.querySelector('#alley'),logEl=el.querySelector('#log'),turnEl=el.querySelector('#turn');
-  let i=0,skip=false,timer;
+  let i=0,skip=false,finished=false,timer;
   const setHp=(w,v,max)=>{el.querySelector('#hp-'+w).style.width=Math.max(0,v/max*100)+'%';el.querySelector('#tx-'+w).textContent=`${fmt(v)} / ${fmt(max)}`};
   const line=(t,c)=>{logEl.innerHTML=`<div class="${c||''}">${t}</div>`+logEl.innerHTML};
   const rel=n=>{const a=alley.getBoundingClientRect(),b=n.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
   const pop=(w,txt,cls)=>{const port=el.querySelector('#port-'+w),c=rel(port);const p=document.createElement('div');
     p.className='fpop '+(cls||'');p.textContent=txt;p.style.left=c.x+'px';p.style.top=(c.y-40)+'px';alley.appendChild(p);setTimeout(()=>p.remove(),1200)};
   const supportEffects=(support,index=0)=>{
-    if(index>=support.length)return;
+    if(finished||index>=support.length)return;
     const item=support[index],origin=rel(el.querySelector('#mz-p')),target=rel(el.querySelector('#port-r'));
     if(item.slot==='nade')grenadeArmSound();
     const effect=document.createElement('div');effect.className='support-effect';
     effect.textContent=item.slot==='nade'?'💣':'🛸';effect.style.left=origin.x+'px';effect.style.top=origin.y+'px';alley.appendChild(effect);
     effect.animate([{left:origin.x+'px',top:origin.y+'px',transform:'scale(.7)'},{left:target.x+'px',top:target.y+'px',transform:'scale(1.2)'}],
       {duration:skip?80:360,easing:'ease-in'}).onfinish=()=>{
-        effect.remove();item.slot==='nade'?explosionSound():droneSound();
+        effect.remove();if(finished)return;item.slot==='nade'?explosionSound():droneSound();
         impactFX('r',true);pop('r',`-${fmt(item.dmg)} · ${item.name}`,item.slot==='nade'?'cr':'');
         setHp('r',item.rhp,r.hp);
         line(`${item.slot==='nade'?'💥':'🛸'} ${esc(item.name)} ativado! <b>-${fmt(item.dmg)} de dano</b> (bônus de ${Math.round(item.activationDamage*100)}% do Ataque).`,'gold');
@@ -2076,12 +2076,14 @@ function showFight(r,res){
     port.appendChild(burst);setTimeout(()=>burst.remove(),700);
   };
   function shoot(L){
+    if(finished)return;
     const pl=L.actor==='player',sh=pl?'p':'r',tg=pl?'r':'p';
     const spriteS=el.querySelector('#sp-'+sh),spriteT=el.querySelector('#sp-'+tg);
     turnEl.textContent=pl?'Sua vez!':`Vez de ${r.name}`;
     // mirar
     spriteS.classList.add('aim');
     setTimeout(()=>{
+      if(finished)return;
       spriteS.classList.add('recoil');const fl=el.querySelector('#fl-'+sh);fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
       const weaponId=pl?pWeaponId:rWeaponId;
       shot(L.crit?'crit':'shot',weaponId);
@@ -2090,7 +2092,7 @@ function showFight(r,res){
       const ang=Math.atan2(t.y-a.y,t.x-a.x)*180/Math.PI;
       const b=document.createElement('div');b.className=`fbullet ${weaponId}${L.crit?' crit':''}`;alley.appendChild(b);
       b.animate([{left:a.x+'px',top:a.y+'px',transform:`rotate(${ang}deg)`},{left:t.x+'px',top:t.y+'px',transform:`rotate(${ang}deg)`}],{duration:skip?60:380,easing:'linear'})
-       .onfinish=()=>{b.remove();spriteS.classList.remove('aim');
+       .onfinish=()=>{b.remove();if(finished)return;spriteS.classList.remove('aim');
         if(L.dodge){swish();spriteT.classList.add('dodge');setTimeout(()=>spriteT.classList.remove('dodge'),450);pop(tg,'ESQUIVOU!','dg');
           line(pl?`💨 ${r.name} esquivou do seu tiro!`:`💨 Você esquivou do tiro de ${r.name}!`,'blue');
           if(pl&&L.support?.length)supportEffects(L.support);return}
@@ -2104,11 +2106,14 @@ function showFight(r,res){
     },skip?0:350);
   }
   function step(){
+    if(finished)return;
     if(i>=res.log.length){timer=setTimeout(finish,skip?50:900);return}
     shoot(res.log[i++]);timer=setTimeout(step,skip?150:ATTACK_DELAY);
   }
   function finish(){
-    clearTimeout(timer);const sk=el.querySelector('#skip');if(sk)sk.remove();turnEl.textContent='';
+    if(finished)return;
+    finished=true;clearTimeout(timer);el.querySelectorAll('.fbullet,.support-effect').forEach(effect=>effect.remove());
+    const sk=el.querySelector('#skip');if(sk)sk.remove();turnEl.textContent='';
     const last=[...res.log].reverse(),lp=last.find(x=>x.php!==undefined),lr=last.find(x=>x.rhp!==undefined);
     setHp('p',lp?lp.php:res.startHp,maxP);setHp('r',lr?lr.rhp:r.hp,r.hp);
     impactFX(res.win?'r':'p',true);el.querySelector('#sp-'+(res.win?'r':'p')).classList.add('lost');
@@ -2122,7 +2127,7 @@ function showFight(r,res){
     const ok=document.createElement('button');ok.className='fok';ok.textContent='OK';ok.onclick=()=>{el.remove();render()};
     box.appendChild(ok);alley.appendChild(box);
   }
-  el.querySelector('#skip').onclick=()=>{skip=true;clearTimeout(timer);step()};
+  el.querySelector('#skip').onclick=()=>{skip=true;clearTimeout(timer);finish()};
   audio();   // destrava o som no primeiro clique
   line(`⚔ A luta contra ${r.name} começou!`,'gold');timer=setTimeout(step,1000);
 }
