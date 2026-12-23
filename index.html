@@ -2372,38 +2372,137 @@ function startMusic(ac){
   tick();
 }
 const SHOT_PROFILES={
-  webley:[1700,132,.18,.08,.34],luger:[2200,165,.14,.06,.32],red9:[1850,148,.2,.1,.38],
-  mosin:[1050,74,.32,.16,.48],garand:[1200,86,.28,.14,.44],stg44:[1350,98,.22,.1,.4],
-  m97:[850,62,.36,.18,.5],lewis:[1150,82,.28,.12,.44],thompson:[1450,112,.18,.08,.38],
-  mp40:[1300,94,.2,.09,.36],ppsh41:[1550,118,.2,.1,.4],espada:[650,260,.18,.04,.2],
-  mauser71:[920,68,.34,.18,.43],mauser7184:[980,72,.32,.17,.44],gewehr88:[1080,78,.3,.16,.45],
-  c96:[2050,154,.16,.07,.34],gewehr98:[1010,70,.35,.17,.47],p38:[1880,142,.17,.08,.34],
-  waltherpp:[1980,150,.15,.07,.3],tt33:[2120,158,.14,.06,.35],kar98k:[990,72,.34,.16,.46],
-  waltherppk:[2010,152,.14,.065,.31],sauer38h:[1930,146,.16,.075,.33],mauserhsc:[1830,138,.18,.08,.34],
-  volkspistole45:[2070,156,.15,.06,.36],dp28:[1180,84,.3,.13,.47],pps43:[1520,110,.19,.09,.39]
+  // [crackHz, subStartHz, subEndHz, tailSeconds, baseVolume, tailStartHz, tailEndHz]
+  gewehr98:[2100,172,38,.62,.52,900,150],
+  kar98k:[2050,168,36,.58,.50,880,145],
+  mosin:[1950,176,40,.66,.55,960,155],
+  garand:[2200,164,42,.54,.50,920,160],
+  mauser71:[2000,158,38,.60,.48,860,145],
+  mauser7184:[1980,160,38,.58,.49,860,145],
+  gewehr88:[2050,170,40,.60,.50,900,150],
+  c96:[2250,148,42,.34,.42,760,170],
+  luger:[2400,150,44,.32,.40,780,175],
+  p38:[2380,146,42,.33,.39,760,170],
+  waltherpp:[2350,142,40,.30,.38,740,165],
+  waltherppk:[2380,140,40,.29,.37,720,160],
+  tt33:[2500,152,44,.32,.40,800,170],
+  sauer38h:[2280,144,42,.31,.38,740,165],
+  mauserhsc:[2250,138,38,.28,.36,700,155],
+  webley:[2050,148,42,.30,.40,740,160],
+  red9:[2150,160,44,.36,.43,790,165],
+  volkspistole45:[2400,150,42,.31,.40,760,165],
+  thompson:[2250,154,46,.38,.42,820,180],
+  mp40:[2300,150,44,.36,.41,800,175],
+  pps43:[2280,152,44,.35,.41,800,175],
+  ppsh41:[2400,158,46,.34,.43,840,180],
+  stg44:[2200,160,48,.42,.44,860,190],
+  dp28:[2000,168,46,.48,.46,880,185],
+  lewis:[1950,172,44,.50,.47,900,185],
+  m97:[1750,186,48,.45,.52,920,190],
+  espada:[650,260,120,.18,.34,600,210]
 };
-// Camadas de ruído, impacto grave e eco variam conforme a arma equipada.
+// Suporte opcional a arquivos reais: adicione WAV/MP3 em assets/sounds/ e mapear abaixo.
+const SHOT_SAMPLES_ENABLED=false;
+const SHOT_SAMPLES={};
+// Exemplo: SHOT_SAMPLES.ppsh41=['assets/sounds/ppsh41.mp3']; SHOT_SAMPLES.gewehr98=['assets/sounds/gewehr98.wav']
+const SHOT_SAMPLE_BUFFERS=new Map();
+function shotReverb(ac){
+  if(!ac._imperioShotReverb){
+    const seconds=.68,buffer=ac.createBuffer(2,Math.floor(ac.sampleRate*seconds),ac.sampleRate);
+    for(let channel=0;channel<2;channel++){
+      const data=buffer.getChannelData(channel);
+      for(let i=0;i<data.length;i++){
+        const decay=Math.pow(1-i/data.length,2.8);
+        data[i]=(Math.random()*2-1)*decay*(channel?.38:.42);
+      }
+    }
+    ac._imperioShotReverb=ac.createConvolver();ac._imperioShotReverb.buffer=buffer;
+  }
+  return ac._imperioShotReverb;
+}
+function playShotSample(ac,url,volume,time){
+  if(!SHOT_SAMPLES_ENABLED||!url)return false;
+  let entry=SHOT_SAMPLE_BUFFERS.get(url);
+  if(!entry){
+    entry={status:'loading',buffer:null};
+    SHOT_SAMPLE_BUFFERS.set(url,entry);
+    fetch(url).then(response=>response.ok?response.arrayBuffer():null).then(data=>{
+      if(!data)return;
+      ac.decodeAudioData(data.slice(0)).then(buffer=>{entry.status='ready';entry.buffer=buffer}).catch(()=>{entry.status='missing'});
+    }).catch(()=>{entry.status='missing'});
+  }
+  if(entry.status!=='ready'||!entry.buffer)return false;
+  const source=ac.createBufferSource(),gain=ac.createGain();
+  source.buffer=entry.buffer;gain.gain.setValueAtTime(volume,time);
+  source.connect(gain);gain.connect(audioOutput(ac));source.start(time);return true;
+}
+function addCriticalMetal(ac,t,volume){
+  const out=audioOutput(ac);
+  const noise=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  noise.buffer=noiseBuf(ac,.11);filter.type='bandpass';filter.frequency.value=4200;filter.Q.value=4.2;
+  gain.gain.setValueAtTime(.0001,t+.018);gain.gain.exponentialRampToValueAtTime(volume*.12,t+.024);
+  gain.gain.exponentialRampToValueAtTime(.001,t+.12);
+  noise.connect(filter);filter.connect(gain);gain.connect(out);noise.start(t+.018);noise.stop(t+.125);
+  [3100,4600].forEach((frequency,index)=>{
+    const osc=ac.createOscillator(),oscGain=ac.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(frequency,t+.015);
+    osc.frequency.exponentialRampToValueAtTime(frequency*.82,t+.09);
+    oscGain.gain.setValueAtTime(.0001,t+.015);oscGain.gain.exponentialRampToValueAtTime(volume*(index?.018:.024),t+.022);
+    oscGain.gain.exponentialRampToValueAtTime(.001,t+.09);
+    osc.connect(oscGain);oscGain.connect(out);osc.start(t+.015);osc.stop(t+.095);
+  });
+}
+function fireShotLayer(type,weaponId,offset=0){
+  const ac=audio();if(!ac||!effectsEnabled())return;
+  const profile=SHOT_PROFILES[weaponId]||SHOT_PROFILES.webley;
+  const [crackHz,subStart,subEnd,tailSeconds,baseVolume,tailStart,tailEnd]=profile;
+  const critical=type==='crit',t=ac.currentTime+offset;
+  const pitch=.92+Math.random()*.16,volume=(.85+Math.random()*.15)*baseVolume*(critical?1.12:1);
+  const sampleUrls=SHOT_SAMPLES[weaponId];
+  if(sampleUrls?.length&&playShotSample(ac,sampleUrls[Math.floor(Math.random()*sampleUrls.length)],volume,t)){
+    if(critical)addCriticalMetal(ac,t,volume);
+    return;
+  }
+  const out=audioOutput(ac);
+  // Soco grave: sine/triangle caindo rapidamente de ~160Hz para ~35Hz.
+  const sub=ac.createOscillator(),subGain=ac.createGain();
+  sub.type=weaponId==='m97'?'sine':'triangle';
+  sub.frequency.setValueAtTime(subStart*pitch,t);
+  sub.frequency.exponentialRampToValueAtTime(Math.max(35,subEnd*pitch),t+.12);
+  subGain.gain.setValueAtTime(.0001,t);
+  subGain.gain.exponentialRampToValueAtTime(volume*.72,t+.006);
+  subGain.gain.exponentialRampToValueAtTime(.001,t+.14);
+  sub.connect(subGain);subGain.connect(out);sub.start(t);sub.stop(t+.16);
+  // Estalo curto da pólvora em banda estreita.
+  const crack=ac.createBufferSource(),band=ac.createBiquadFilter(),crackGain=ac.createGain();
+  crack.buffer=noiseBuf(ac,.031);band.type='bandpass';band.frequency.value=crackHz*pitch;band.Q.value=1.15;
+  crackGain.gain.setValueAtTime(.0001,t);
+  crackGain.gain.exponentialRampToValueAtTime(volume*.82,t+.003);
+  crackGain.gain.exponentialRampToValueAtTime(.001,t+.032);
+  crack.connect(band);band.connect(crackGain);crackGain.connect(out);crack.start(t);crack.stop(t+.035);
+  // Eco externo: ruído filtrado + reverb procedural via ConvolverNode.
+  const tail=ac.createBufferSource(),tailFilter=ac.createBiquadFilter(),tailGain=ac.createGain();
+  tail.buffer=noiseBuf(ac,tailSeconds);tailFilter.type='lowpass';
+  tailFilter.frequency.setValueAtTime(tailStart*pitch,t);
+  tailFilter.frequency.exponentialRampToValueAtTime(Math.max(tailEnd*pitch,120),t+tailSeconds);
+  tailGain.gain.setValueAtTime(.0001,t);
+  tailGain.gain.exponentialRampToValueAtTime(volume*.34,t+.018);
+  tailGain.gain.exponentialRampToValueAtTime(.001,t+tailSeconds);
+  const reverb=shotReverb(ac),dryGain=ac.createGain(),wetGain=ac.createGain();
+  dryGain.gain.value=.72;wetGain.gain.value=critical?.28:.18;
+  tail.connect(tailFilter);tailFilter.connect(tailGain);tailGain.connect(dryGain);dryGain.connect(out);
+  tailGain.connect(reverb);reverb.connect(wetGain);wetGain.connect(out);
+  tail.start(t);tail.stop(t+tailSeconds+.02);
+  if(critical)addCriticalMetal(ac,t,volume);
+}
+// Rajada curta para PPSh-41; os demais tipos mantém um disparo por ação.
 function shot(type,weaponId='webley'){
-  if(!effectsEnabled())return;const ac=audio();if(!ac)return;
-  const [crack,body,duration,echoDelay,baseVol]=SHOT_PROFILES[weaponId]||SHOT_PROFILES.webley;
-  const t=ac.currentTime,critical=type==='crit',vol=baseVol*(critical?1.18:1);
-  const src=ac.createBufferSource();src.buffer=noiseBuf(ac,duration);
-  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=crack+(critical?350:0);bp.Q.value=.7;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
-  const delay=ac.createDelay(.4),echo=ac.createGain();
-  delay.delayTime.value=echoDelay;echo.gain.value=critical ? .23 : .14;
-  src.connect(bp);bp.connect(g);g.connect(audioOutput(ac));g.connect(delay);delay.connect(echo);echo.connect(audioOutput(ac));
-  src.start(t);src.stop(t+duration+.01);
-  const o=ac.createOscillator();o.type=weaponId==='espada'?'triangle':'sawtooth';
-  o.frequency.setValueAtTime(body*(critical?1.12:1),t);
-  o.frequency.exponentialRampToValueAtTime(weaponId==='espada'?120:38,t+Math.min(.2,duration));
-  const og=ac.createGain();og.gain.setValueAtTime(vol*.62,t);og.gain.exponentialRampToValueAtTime(.001,t+Math.min(.24,duration+.03));
-  o.connect(og);og.connect(audioOutput(ac));o.start(t);o.stop(t+Math.min(.26,duration+.05));
-  if(critical){
-    const tail=ac.createBufferSource();tail.buffer=noiseBuf(ac,.32);
-    const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1900;
-    const tg=ac.createGain();tg.gain.setValueAtTime(.09,t+.04);tg.gain.exponentialRampToValueAtTime(.001,t+.36);
-    tail.connect(high);high.connect(tg);tg.connect(audioOutput(ac));tail.start(t+.04);tail.stop(t+.38);
+  if(!effectsEnabled())return;
+  if(weaponId==='ppsh41'){
+    const shots=3+Math.floor(Math.random()*3);
+    for(let index=0;index<shots;index++)fireShotLayer(type,weaponId,index*.075);
+  }else{
+    fireShotLayer(type,weaponId,0);
   }
 }
 // impacto no alvo
