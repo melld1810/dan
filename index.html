@@ -2296,7 +2296,8 @@ function audio(){
   try{
     if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
       MUSIC_GAIN=AC.createGain();EFFECTS_GAIN=AC.createGain();
-      MUSIC_GAIN.connect(AC.destination);EFFECTS_GAIN.connect(AC.destination);setAudioLevel()}
+      MUSIC_GAIN.connect(AC.destination);EFFECTS_GAIN.connect(AC.destination);setAudioLevel();
+      loadDroneExplosionSample(AC)}
     if(AC.state==='suspended')AC.resume();
     if(MUSIC_VOLUME>0&&!MUSIC_STARTED)startMusic(AC);
     return AC;
@@ -2611,7 +2612,51 @@ function droneFlightSound(){
   osc.connect(filter);filter.connect(gain);gain.connect(out);
   osc.start(t);osc.stop(t+SUPPORT_FUSE_MS/1000+.02);
 }
-function droneExplosionSound(){explosionSound();effectTone(185,.18,.035)}
+const DRONE_EXPLOSION_SAMPLE='assets/sounds/329157_spacelife_build-up-detonation.flac';
+const DRONE_SAMPLE_CACHE={status:'idle',buffer:null};
+async function loadDroneExplosionSample(ac){
+  if(DRONE_SAMPLE_CACHE.status==='ready'||DRONE_SAMPLE_CACHE.status==='loading')return DRONE_SAMPLE_CACHE;
+  DRONE_SAMPLE_CACHE.status='loading';
+  try{
+    const response=await fetch(DRONE_EXPLOSION_SAMPLE);
+    if(!response.ok)throw new Error(`Áudio do drone indisponível: ${response.status}`);
+    const encoded=await response.arrayBuffer();
+    DRONE_SAMPLE_CACHE.buffer=await ac.decodeAudioData(encoded.slice(0));
+    DRONE_SAMPLE_CACHE.status='ready';
+  }catch(error){
+    DRONE_SAMPLE_CACHE.status='missing';
+    console.warn('Não foi possível carregar o áudio dos drones.',error);
+  }
+  return DRONE_SAMPLE_CACHE;
+}
+function droneExplosionSound(droneId='drone_recon'){
+  if(!effectsEnabled())return;
+  const ac=audio();if(!ac)return;
+  const profile={drone_recon:{volume:.72,pitch:.98},drone_assault:{volume:.82,pitch:1},drone_veteran:{volume:.92,pitch:.96},drone_fpv:{volume:.78,pitch:1.04}}[droneId]||{volume:.82,pitch:1};
+  const useSample=()=>{
+    if(DRONE_SAMPLE_CACHE.status==='ready'&&DRONE_SAMPLE_CACHE.buffer){
+      const t=ac.currentTime,source=ac.createBufferSource(),gain=ac.createGain(),filter=ac.createBiquadFilter();
+      source.buffer=DRONE_SAMPLE_CACHE.buffer;
+      source.playbackRate.value=profile.pitch;
+      filter.type='lowpass';filter.frequency.value=8200;
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(profile.volume,t+.012);
+      gain.gain.setValueAtTime(profile.volume,t+1.8);
+      gain.gain.exponentialRampToValueAtTime(.001,t+Math.min(DRONE_SAMPLE_CACHE.buffer.duration,4.8));
+      source.connect(filter);filter.connect(gain);gain.connect(audioOutput(ac));
+      source.start(t);
+      return true;
+    }
+    return false;
+  };
+  if(useSample())return;
+  loadDroneExplosionSample(ac).then(cache=>{
+    if(!useSample()){
+      explosionSound();
+      effectTone(185*(profile.pitch||1),.18,.035);
+    }
+  });
+}
 function somBtn(){return `<div class="sound-controls">
   <label title="Volume da música" for="musicVol"><span class="sound-icon" aria-hidden="true">🎵</span><input id="musicVol" type="range" min="0" max="100" value="${MUSIC_VOLUME}" aria-label="Volume da música" oninput="A.musicVolume(this.value)"><output id="musicVolOut">${MUSIC_VOLUME}%</output></label>
   <label title="Volume dos efeitos e cliques" for="effectVol"><span class="sound-icon" aria-hidden="true">🔊</span><input id="effectVol" type="range" min="0" max="100" value="${EFFECT_VOLUME}" aria-label="Volume dos sons do jogo" oninput="A.effectVolume(this.value)"><output id="effectVolOut">${EFFECT_VOLUME}%</output></label>
@@ -2678,7 +2723,7 @@ function showFight(r,res){
       {duration:skip?80:SUPPORT_FUSE_MS,easing:'ease-in'}).onfinish=()=>{
         effect.remove();pendingSupportEffects=Math.max(0,pendingSupportEffects-1);
         if(finished)return;
-        item.slot==='nade'?explosionSound():droneExplosionSound();
+        item.slot==='nade'?explosionSound():droneExplosionSound(item.id);
         impactFX('r',true);pop('r',`-${fmt(item.dmg)} · ${item.name}`,item.slot==='nade'?'cr':'');
         setHp('r',item.rhp,r.hp);
         line(`${item.slot==='nade'?'💥':'🛸'} ${esc(item.name)} explodiu! <b>-${fmt(item.dmg)} de dano</b> (bônus de ${Math.round(item.activationDamage*100)}% do Ataque).`,'gold');
