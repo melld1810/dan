@@ -576,8 +576,12 @@ body.in-game .content{background:rgba(232,220,196,.94)}
 .pxsprite.recoil .pxarm{transform:rotate(-25deg)}
 .pxarm .arm-sleeve{position:absolute;left:0;top:18px;width:48px;height:19px;border:2px solid #211b13;border-radius:12px;background:linear-gradient(180deg,var(--sleeve-hi),var(--sleeve),var(--sleeve-dark));transform:rotate(-10deg)}
 .pxarm .glove{position:absolute;left:39px;top:14px;width:17px;height:16px;border:2px solid #211b13;border-radius:6px;background:#42372a;z-index:2}
-.pxarm .weapon-hand{position:absolute;left:46px;top:9px;display:block;filter:drop-shadow(1px 3px 2px #0009)}
-.pxarm .weapon-hand .gdraw{display:block}
+.pxarm .weapon-hand{position:absolute;left:46px;top:9px;display:block;z-index:6;filter:drop-shadow(1px 3px 2px #0009)}
+.pxarm .weapon-hand .gdraw{display:block;max-width:none}
+.fport .pxarm .weapon-hand{left:18px;top:8px}
+.fport .pxarm .weapon-hand .gdraw{width:118px!important;height:48px!important}
+.psp .weapon-hand{left:-8px;top:10px}
+.psp .weapon-hand .gdraw{width:104px!important;height:42px!important}
 .avatar2 .pxwrap{width:240px;height:260px;left:50%;bottom:-1px;transform:translateX(-50%) scale(.21);transform-origin:bottom center}
 .psp .pxwrap{width:240px;height:260px;left:50%;bottom:0;transform:translateX(-50%) scale(.62);transform-origin:bottom center}
 .pxport{background:radial-gradient(ellipse at 50% 30%,#827552 0,#45483b 48%,#252b25 100%)}
@@ -659,7 +663,7 @@ body.in-game .content{background:rgba(232,220,196,.94)}
 .support-effect.fpv-drone{width:76px;height:62px;font-size:0}
 .support-effect.fpv-drone img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .slot .slot-proc{font-size:9px;line-height:1.1;color:#7f1d1d}
-.spritebox .pxarm,.avatar2 .pxarm,.appearance-preview .pxarm{display:none}
+.spritebox .pxarm,.avatar2 .pxarm,.appearance-preview .pxarm{display:block}
 .pxsprite.player-custom .pxarm{top:137px}
 .appearance-preview .psp .pxwrap{transform:translateX(-50%) scale(.74)}
 .appearance-preview .soldier-art{transform:scaleY(1.07);transform-origin:center bottom}
@@ -1616,7 +1620,7 @@ function viewChar(){
   };
   return `<div class="two" style="margin-bottom:14px">
    <div class="pcard" style="padding:0;overflow:hidden">
-     <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit())}</div></div>
+     <div class="spritebox"><div class="psp">${spriteHTML('p',playerOutfit(),game.equipped.weapon)}</div></div>
      <div style="padding:10px"><b style="color:#7f1d1d">${esc(game.name)}</b> <span class="tag">${playerOutfit().name}</span>
       <div class="sub" style="margin-top:6px"><span>Nível ${game.level} de ${MAX_LEVEL}</span></div></div>
    </div>
